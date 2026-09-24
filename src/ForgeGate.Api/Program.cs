@@ -12,6 +12,7 @@ using ForgeGate.Infrastructure.Providers.XKiro;
 using ForgeGate.Infrastructure.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Add EF Core PostgreSQL
+builder.Services.AddDbContext<ForgeGate.Infrastructure.Persistence.ForgeGateDbContext>(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("ForgeGate")
+        ?? Environment.GetEnvironmentVariable("FORGEGATE_DATABASE_URL");
+    if (!string.IsNullOrWhiteSpace(connectionString))
+    {
+        options.UseNpgsql(connectionString);
+    }
+});
 
 // Add HTTP client for provider
 builder.Services.AddHttpClient<OpenAIChatCompletionProvider>();
