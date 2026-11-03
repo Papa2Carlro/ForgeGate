@@ -1,5 +1,6 @@
 using ForgeGate.Application.Chat;
 using ForgeGate.Application.Chat.Execution;
+using ForgeGate.Application.Chat.Providers;
 using ForgeGate.Application.Chat.Routing.Resolution;
 using ForgeGate.Application.Chat.Routing.Health;
 using ForgeGate.Application.Chat.Routing.Capacity;
@@ -7,6 +8,7 @@ using ForgeGate.Application.Chat.Routing.Eligibility;
 using ForgeGate.Application.Chat.Streaming;
 using ForgeGate.Application.AgentGuard;
 using ForgeGate.Domain.AgentGuard;
+using ForgeGate.Infrastructure.Providers;
 using ForgeGate.Infrastructure.Providers.OpenAICompatible;
 using ForgeGate.Infrastructure.Providers.XKiro;
 using ForgeGate.Infrastructure.Routing;
@@ -32,16 +34,17 @@ builder.Services.AddDbContext<ForgeGate.Infrastructure.Persistence.ForgeGateDbCo
     }
 });
 
-// Add HTTP client for provider
+// Add HTTP client for provider adapters. Concrete adapters are registered exclusively
+// through typed clients and resolved explicitly by IProviderResolver.
 builder.Services.AddHttpClient<OpenAIChatCompletionProvider>();
 builder.Services.AddHttpClient<XKiroChatCompletionProvider>();
+builder.Services.AddHttpClient<OpenAIStreamingChatCompletionProvider>();
+builder.Services.AddScoped<IProviderResolver, ProviderResolver>();
 
 // Configure routing
 builder.Services.Configure<RoutingConfiguration>(builder.Configuration.GetSection("Routing"));
 
 // Add Application services
-builder.Services.AddScoped<IChatCompletionProvider, OpenAIChatCompletionProvider>();
-builder.Services.AddScoped<XKiroChatCompletionProvider>();
 builder.Services.AddSingleton<IRouteHealthStateProvider, InMemoryRouteHealthStateProvider>();
 builder.Services.AddScoped<IRouteHealthFeedback, RouteHealthFeedback>();
 builder.Services.AddScoped<IRouteEligibilityEvaluator, RouteOperationalEligibilityEvaluator>(sp =>

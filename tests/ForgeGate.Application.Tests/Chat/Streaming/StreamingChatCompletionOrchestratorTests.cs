@@ -60,7 +60,7 @@ public class StreamingChatCompletionOrchestratorTests
             new InMemoryRouteCapacityCoordinator());
 
         var provider = new FakeStreamingProvider(chunks);
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         return (orchestrator, resolver, health, provider);
@@ -84,7 +84,7 @@ public class StreamingChatCompletionOrchestratorTests
 
         var provider1 = new FakeStreamingProvider(firstChunks);
         var provider2 = new FakeStreamingProvider(secondChunks);
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider1, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider1), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         return (orchestrator, resolver, health, provider1, provider2);
@@ -251,7 +251,7 @@ public class StreamingChatCompletionOrchestratorTests
         };
 
         var provider1 = new FakeStreamingProvider(failure);
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider1, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider1), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         var request = new StreamingChatRequest
@@ -303,7 +303,7 @@ public class StreamingChatCompletionOrchestratorTests
 
         var provider1 = new FakeStreamingProvider(failure);
         var provider2 = new FakeStreamingProvider(new[] { "success" });
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider1, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider1), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         var request = new StreamingChatRequest
@@ -356,7 +356,7 @@ public class StreamingChatCompletionOrchestratorTests
         // Note: Both routes use the same executionService with provider1.
         // provider2 is created but not used - this tests that the orchestrator
         // exhausts available routes and returns the last failure.
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider1, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider1), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         var request = new StreamingChatRequest
@@ -398,7 +398,7 @@ public class StreamingChatCompletionOrchestratorTests
             new InMemoryRouteCapacityCoordinator());
 
         var provider = new FakeStreamingProvider(new[] { "success" });
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         var request = new StreamingChatRequest
@@ -452,7 +452,7 @@ public class StreamingChatCompletionOrchestratorTests
 
         // Use a single provider that fails first call then succeeds with "success"
         var provider = new FakeStreamingProvider(new[] { "success" }, failFirstN: 1);
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         var request = new StreamingChatRequest
@@ -544,7 +544,7 @@ public class StreamingChatCompletionOrchestratorTests
 
         var provider1 = new FakeStreamingProvider(failure, failFirstN: 2);
         var provider2 = new FakeStreamingProvider(new[] { "success" });
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider1, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider1), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         var request = new StreamingChatRequest
@@ -588,7 +588,7 @@ public class StreamingChatCompletionOrchestratorTests
 
         var provider = new FakeStreamingProvider(new[] { "success" });
         // Use the SAME coordinator for both resolver and execution service
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider, new RouteHealthFeedback(health), coordinator);
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider), new RouteHealthFeedback(health), coordinator);
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         // Pre-acquire the capacity slot using the same coordinator instance

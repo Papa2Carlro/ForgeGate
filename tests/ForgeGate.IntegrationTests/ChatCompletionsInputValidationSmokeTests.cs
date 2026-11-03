@@ -1,4 +1,5 @@
 using ForgeGate.Application.Chat;
+using ForgeGate.Application.Chat.Providers;
 using ForgeGate.Application.Chat.Streaming;
 using ForgeGate.Domain.Providers;
 using ForgeGate.Infrastructure.Routing;
@@ -30,18 +31,10 @@ public class ChatCompletionsInputValidationSmokeTests : IClassFixture<WebApplica
         {
             builder.ConfigureServices(services =>
             {
-                var providerDescriptor = services.FirstOrDefault(
-                    d => d.ServiceType == typeof(IChatCompletionProvider));
-                if (providerDescriptor != null)
-                    services.Remove(providerDescriptor);
-                services.AddScoped<IChatCompletionProvider>(_ => new FakeChatCompletionProvider(
-                    new CanonicalChatResponse { Content = "fallback" }));
-
-                var streamingDescriptor = services.FirstOrDefault(
-                    d => d.ServiceType == typeof(IStreamingChatCompletionProvider));
-                if (streamingDescriptor != null)
-                    services.Remove(streamingDescriptor);
-                services.AddScoped<IStreamingChatCompletionProvider>(_ => new FakeStreamingChatCompletionProvider());
+                services.AddScoped<IProviderResolver>(_ => new FakeProviderResolver(
+                    new FakeChatCompletionProvider(
+                        new CanonicalChatResponse { Content = "fallback" }),
+                    new FakeStreamingChatCompletionProvider()));
 
                 var currentConfig = services.FirstOrDefault(d => d.ServiceType == typeof(IConfigureOptions<RoutingConfiguration>));
                 if (currentConfig != null)

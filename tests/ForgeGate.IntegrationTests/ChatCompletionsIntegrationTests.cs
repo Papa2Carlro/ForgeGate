@@ -22,7 +22,7 @@ public class ChatCompletionsIntegrationTests
         };
 
         var mockProvider = new FakeChatCompletionProvider();
-        var service = new ChatExecutionService(mockProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
+        var service = new ChatExecutionService(new FakeProviderResolver(mockProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
         var route = ModelRoute.FromIds(
             ProviderId.From("openai"),
             LogicalModelId.From("gpt-4"),
@@ -56,7 +56,7 @@ public class ChatCompletionsIntegrationTests
         };
 
         var failingProvider = new FailingChatCompletionProvider();
-        var service = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
+        var service = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
         var route = ModelRoute.FromIds(
             ProviderId.From("openai"),
             LogicalModelId.From("gpt-4"),
@@ -76,7 +76,7 @@ public class ChatCompletionsIntegrationTests
     {
         // Given
         var mockProvider = new ToolCallingChatCompletionProvider();
-        var service = new ChatExecutionService(mockProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
+        var service = new ChatExecutionService(new FakeProviderResolver(mockProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
         var route = ModelRoute.FromIds(
             ProviderId.From("openai"),
             LogicalModelId.From("gpt-4"),
@@ -106,7 +106,7 @@ public class ChatCompletionsIntegrationTests
     {
         // Given
         var mockProvider = new FakeChatCompletionProvider();
-        var service = new ChatExecutionService(mockProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
+        var service = new ChatExecutionService(new FakeProviderResolver(mockProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
         var route = ModelRoute.FromIds(
             ProviderId.From("openai"),
             LogicalModelId.From("gpt-4"),

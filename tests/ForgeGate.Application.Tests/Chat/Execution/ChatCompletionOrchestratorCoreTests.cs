@@ -87,7 +87,7 @@ public class ChatCompletionOrchestratorCoreTests
 
         var successResponse = new CanonicalChatResponse { Content = "production-fallback" };
         var failoverProvider = new FakeFailoverProvider(retryFailure, successResponse);
-        var executionService = new ChatExecutionService(failoverProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failoverProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -116,7 +116,7 @@ public class ChatCompletionOrchestratorCoreTests
             new InMemoryRouteCapacityCoordinator());
 
         var nullResponseProvider = new FakeNullResponseProvider();
-        var executionService = new ChatExecutionService(nullResponseProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(nullResponseProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -145,7 +145,7 @@ public class ChatCompletionOrchestratorCoreTests
             new InMemoryRouteCapacityCoordinator());
 
         var provider = new FakeChatCompletionProvider(new CanonicalChatResponse { Content = "response" });
-        var executionService = new ChatExecutionService(provider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(provider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = new CanonicalChatRequest
@@ -205,7 +205,7 @@ public class ChatCompletionOrchestratorCoreTests
             new InMemoryRouteCapacityCoordinator());
 
         var cancellingProvider = new FakeCancellingProvider();
-        var executionService = new ChatExecutionService(cancellingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(cancellingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -233,7 +233,7 @@ public class ChatCompletionOrchestratorCoreTests
             new InMemoryRouteCapacityCoordinator());
 
         var throwingProvider = new FakeThrowingProvider();
-        var executionService = new ChatExecutionService(throwingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(throwingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();

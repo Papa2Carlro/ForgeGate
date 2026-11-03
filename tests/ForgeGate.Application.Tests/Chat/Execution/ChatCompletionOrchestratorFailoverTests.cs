@@ -63,7 +63,7 @@ public class ChatCompletionOrchestratorFailoverTests
         };
 
         var failingProvider = new FakeProviderThatReturnsSpecificFailure(retryFailure);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -111,7 +111,7 @@ public class ChatCompletionOrchestratorFailoverTests
             (ModelRouteId.From("gpt-4:gpt-4-turbo"), retryFailure),
             (ModelRouteId.From("gpt-4-2:gpt-4-turbo-2"), new CanonicalChatResponse { Content = "fallback-response" })
         );
-        var executionService = new ChatExecutionService(failoverProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failoverProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -156,7 +156,7 @@ public class ChatCompletionOrchestratorFailoverTests
             (ModelRouteId.From("gpt-4:gpt-4-turbo"), rateLimitedFailure),
             (ModelRouteId.From("gpt-4-2:gpt-4-turbo-2"), new CanonicalChatResponse { Content = "success-response" })
         );
-        var executionService = new ChatExecutionService(failoverProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failoverProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -197,7 +197,7 @@ public class ChatCompletionOrchestratorFailoverTests
         };
 
         var failingProvider = new FakeProviderThatReturnsSpecificFailure(authFailure);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -236,7 +236,7 @@ public class ChatCompletionOrchestratorFailoverTests
         };
 
         var failingProvider = new FakeProviderThatReturnsSpecificFailure(invalidRequestFailure);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -274,7 +274,7 @@ public class ChatCompletionOrchestratorFailoverTests
         };
 
         var failingProvider = new FakeProviderThatReturnsSpecificFailure(contextFailure);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -313,7 +313,7 @@ public class ChatCompletionOrchestratorFailoverTests
         };
 
         var failingProvider = new FakeProviderThatReturnsSpecificFailure(delayFailure);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -351,7 +351,7 @@ public class ChatCompletionOrchestratorFailoverTests
         };
 
         var failingProvider = new FakeProviderThatReturnsSpecificFailure(immediateFailure);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -429,7 +429,7 @@ public class ChatCompletionOrchestratorFailoverTests
         };
 
         var failingProvider = new FakeProviderThatReturnsSpecificFailure(retryFailure);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -504,7 +504,7 @@ public class ChatCompletionOrchestratorFailoverTests
         };
 
         var failingProvider = new FakeProviderThatReturnsSpecificFailure(retryFailure);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -550,7 +550,7 @@ public class ChatCompletionOrchestratorFailoverTests
             (ModelRouteId.From("gpt-4:gpt-4-turbo"), retryFailure),
             (ModelRouteId.From("gpt-4-2:gpt-4-turbo-2"), new CanonicalChatResponse { Content = "second-success" })
         );
-        var executionService = new ChatExecutionService(failoverProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failoverProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -590,7 +590,7 @@ public class ChatCompletionOrchestratorFailoverTests
 
         var callCount = 0;
         var failingProvider = new FakeCountingProvider(retryFailure, () => callCount++);
-        var executionService = new ChatExecutionService(failingProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -687,7 +687,7 @@ public class ChatCompletionOrchestratorFailoverTests
             (ModelRouteId.From("provider-2:gpt-4"), retryFailure),
             (ModelRouteId.From("provider-3:gpt-4"), successResponse)
         );
-        var executionService = new ChatExecutionService(failoverProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failoverProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();
@@ -736,7 +736,7 @@ public class ChatCompletionOrchestratorFailoverTests
             (ModelRouteId.From("gpt-4:gpt-4-turbo"), retryFailure),
             (ModelRouteId.From("gpt-4-2:gpt-4-turbo-2"), new CanonicalChatResponse { Content = "success" })
         );
-        var executionService = new ChatExecutionService(failoverProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(failoverProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         var request = OrchestratorTestHelpers.MakeRequest();

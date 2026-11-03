@@ -53,7 +53,7 @@ internal static class OrchestratorTestHelpers
             new InMemoryRouteCapacityCoordinator());
 
         var provider = new FakeChatCompletionProvider(new CanonicalChatResponse { Content = "response1" });
-        var executionService = new ChatExecutionService(provider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(provider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         return (orchestrator, resolver, health, provider);
@@ -73,7 +73,7 @@ internal static class OrchestratorTestHelpers
             new InMemoryRouteCapacityCoordinator());
 
         var provider = new FakeChatCompletionProvider(new CanonicalChatResponse { Content = "fallback-response" });
-        var executionService = new ChatExecutionService(provider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(provider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
         return (orchestrator, resolver, health, provider);

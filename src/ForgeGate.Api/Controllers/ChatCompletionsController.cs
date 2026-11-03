@@ -156,6 +156,12 @@ public sealed class ChatCompletionsController : ControllerBase
         }
         catch (OperationCanceledException)
         {
+            // If streaming has already committed, the status and headers cannot be rewritten.
+            if (Response.HasStarted)
+            {
+                throw;
+            }
+
             return StatusCode(StatusCodes.Status499ClientClosedRequest, new OpenAIErrorResponse
             {
                 Error = new OpenAIError
@@ -169,6 +175,12 @@ public sealed class ChatCompletionsController : ControllerBase
         }
         catch (Exception)
         {
+            // If streaming has already committed, the status and headers cannot be rewritten.
+            if (Response.HasStarted)
+            {
+                throw;
+            }
+
             // Log the exception (would use logging in real implementation)
             return StatusCode(StatusCodes.Status500InternalServerError, new OpenAIErrorResponse
             {
@@ -208,6 +220,10 @@ public sealed class ChatCompletionsController : ControllerBase
 
             if (!outcome.IsSuccess)
             {
+                // The response content type was set to text/event-stream before execution.
+                // A pre-commit failure must be returned as a structured JSON error, not SSE.
+                Response.ContentType = "application/json";
+
                 var failure = outcome.FailureValue!;
                 int statusCode = MapFailureToStatusCode(failure);
                 string errorType = MapFailureToErrorType(failure.Category);
@@ -256,9 +272,16 @@ public sealed class ChatCompletionsController : ControllerBase
                 var finalEvent = $"id: {Guid.NewGuid():N}\nevent: message\ndata: {{\"id\":\"{id}\",\"object\":\"chat.completion.chunk\",\"created\":{created},\"model\":\"{model}\",\"choices\":[{{\"index\":0,\"delta\":{{}},\"finish_reason\":\"{finishReason}\"}}],\"usage\":null}}\n\n";
                 await Response.WriteAsync(finalEvent, System.Text.Encoding.UTF8, cancellationToken);
                 await Response.Body.FlushAsync(cancellationToken);
+
+                // The upstream adapter consumes its own [DONE] marker. Emit the single
+                // downstream terminal marker only after the final completion chunk.
+                await Response.WriteAsync("data: [DONE]\n\n", System.Text.Encoding.UTF8, cancellationToken);
+                await Response.Body.FlushAsync(cancellationToken);
             }
 
-            return Ok();
+            // The response has already been committed by the SSE writes above. Returning an
+            // EmptyResult avoids MVC attempting to set status or headers after commit.
+            return new EmptyResult();
         }
         catch (OperationCanceledException)
         {
@@ -266,6 +289,17 @@ public sealed class ChatCompletionsController : ControllerBase
         }
         catch (Exception)
         {
+            // Once SSE output has started, status and headers are immutable. Do not attempt
+            // to convert a committed stream into a JSON error response.
+            if (Response.HasStarted)
+            {
+                throw;
+            }
+
+            // Preserve the pre-commit JSON error contract even if the response content type
+            // was already set to text/event-stream.
+            Response.ContentType = "application/json";
+
             return StatusCode(StatusCodes.Status500InternalServerError, new OpenAIErrorResponse
             {
                 Error = new OpenAIError
@@ -401,6 +435,8 @@ public sealed class ChatCompletionsController : ControllerBase
                 return StatusCodes.Status502BadGateway;
             case ProviderFailureCategory.MalformedResponse:
                 return StatusCodes.Status502BadGateway;
+            case ProviderFailureCategory.ProviderConfigurationFailure:
+                return StatusCodes.Status500InternalServerError;
             case ProviderFailureCategory.AgentGuardDenied:
                 // RequireHumanApproval gets 409, all other Agent Guard outcomes get 403
                 if (failure.PolicyDecision == PolicyDecision.RequireHumanApproval)
@@ -448,6 +484,7 @@ public sealed class ChatCompletionsController : ControllerBase
             ProviderFailureCategory.ProviderUnavailable => "provider_unavailable",
             ProviderFailureCategory.NetworkFailure => "network_failure",
             ProviderFailureCategory.MalformedResponse => "malformed_response",
+            ProviderFailureCategory.ProviderConfigurationFailure => "provider_configuration_error",
             ProviderFailureCategory.AgentGuardDenied => policyDecision == PolicyDecision.RequireHumanApproval
                 ? "agent_guard_requires_human_approval"
                 : "agent_guard_denied",

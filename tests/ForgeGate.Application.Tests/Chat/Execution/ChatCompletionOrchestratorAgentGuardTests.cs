@@ -83,7 +83,7 @@ public class ChatCompletionOrchestratorAgentGuardTests
             new InMemoryRouteCapacityCoordinator());
 
         var provider = new FakeChatCompletionProvider(new CanonicalChatResponse { Content = "Mock response" });
-        var executionService = new ChatExecutionService(provider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(provider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         // Note: No IAgentGuard passed - orchestrator does not invoke Agent Guard
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService);
 
@@ -290,7 +290,7 @@ public class ChatCompletionOrchestratorAgentGuardTests
                 Content = "",
                 ToolCalls = new[] { new ToolCallInvocation { Id = "1", Index = 0, Name = "read_file", Arguments = "{\"path\": \"/workspace/foo.txt\"}" } }
             });
-        var executionService = new ChatExecutionService(provider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(provider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService, new FakeAgentGuardAllow());
 
         var request = MakeRequest();
@@ -339,7 +339,7 @@ public class ChatCompletionOrchestratorAgentGuardTests
                 Content = "",
                 ToolCalls = new[] { new ToolCallInvocation { Id = "1", Index = 0, Name = "read_file", Arguments = "{\"path\": \"/workspace/foo.txt\"}" } }
             });
-        var executionService = new ChatExecutionService(provider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(provider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService, new FakeAgentGuardDeny());
 
         var request = MakeRequest();
@@ -390,7 +390,7 @@ public class ChatCompletionOrchestratorAgentGuardTests
                 Content = "",
                 ToolCalls = new[] { new ToolCallInvocation { Id = "1", Index = 0, Name = "delete_file", Arguments = "{\"path\": \"/workspace/old.txt\"}" } }
             });
-        var executionService = new ChatExecutionService(provider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(provider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService, new FakeAgentGuardRequireApproval());
 
         var request = MakeRequest();
@@ -438,7 +438,7 @@ public class ChatCompletionOrchestratorAgentGuardTests
 
         var provider = new FakeChatCompletionProvider(
             new CanonicalChatResponse { Content = "Hello" });
-        var executionService = new ChatExecutionService(provider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(provider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(health));
         var orchestrator = new ChatCompletionOrchestrator(resolver, executionService, new FakeAgentGuardDeny());
 
         var request = MakeRequest();

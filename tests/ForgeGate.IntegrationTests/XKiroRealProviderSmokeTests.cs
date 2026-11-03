@@ -2,6 +2,7 @@ using ForgeGate.Application.Chat;
 using ForgeGate.Domain.Providers;
 using ForgeGate.Infrastructure.Providers.XKiro;
 using Microsoft.Extensions.Configuration;
+using System.Collections.Generic;
 using System.Net.Http;
 
 namespace ForgeGate.IntegrationTests;
@@ -36,11 +37,13 @@ public class XKiroRealProviderSmokeTests
             ?? "https://api.xkiro.com/v1/chat/completions";
         var apiKey = Environment.GetEnvironmentVariable("XKiro__ApiKey")!;
 
-        var config = new MemoryConfigurationSource();
-        var memoryConfig = new MemoryConfigurationProvider(config);
-        memoryConfig.Add("XKiro:Endpoint", endpoint);
-        memoryConfig.Add("XKiro:ApiKey", apiKey);
-        var configuration = new ConfigurationRoot(new[] { memoryConfig });
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["XKiro:Endpoint"] = endpoint,
+                ["XKiro:ApiKey"] = apiKey
+            })
+            .Build();
 
         var httpClient = new HttpClient();
         var provider = new XKiroChatCompletionProvider(httpClient, configuration);

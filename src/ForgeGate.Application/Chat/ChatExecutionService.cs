@@ -1,3 +1,4 @@
+using ForgeGate.Application.Chat.Providers;
 using ForgeGate.Application.Chat.Routing.Health;
 using ForgeGate.Application.Chat.Routing.Capacity;
 using ForgeGate.Application.Chat.Streaming;
@@ -11,19 +12,16 @@ namespace ForgeGate.Application.Chat;
 /// </summary>
 public sealed class ChatExecutionService
 {
-    private readonly IChatCompletionProvider _provider;
-    private readonly IStreamingChatCompletionProvider _streamingProvider;
+    private readonly IProviderResolver _providerResolver;
     private readonly IRouteHealthFeedback _healthFeedback;
     private readonly IRouteCapacityCoordinator? _capacityCoordinator;
 
     public ChatExecutionService(
-        IChatCompletionProvider provider,
-        IStreamingChatCompletionProvider streamingProvider,
+        IProviderResolver providerResolver,
         IRouteHealthFeedback healthFeedback,
         IRouteCapacityCoordinator? capacityCoordinator = null)
     {
-        _provider = provider ?? throw new ArgumentNullException(nameof(provider));
-        _streamingProvider = streamingProvider ?? throw new ArgumentNullException(nameof(streamingProvider));
+        _providerResolver = providerResolver ?? throw new ArgumentNullException(nameof(providerResolver));
         _healthFeedback = healthFeedback ?? throw new ArgumentNullException(nameof(healthFeedback));
         _capacityCoordinator = capacityCoordinator;
     }
@@ -51,6 +49,14 @@ public sealed class ChatExecutionService
         if (request.Messages == null || request.Messages.Count == 0)
             throw new ArgumentException("Messages cannot be null or empty", nameof(request.Messages));
 
+        // Resolve the provider before capacity reservation. Dispatch configuration failures
+        // must not consume capacity, call upstream, or degrade route health.
+        var resolution = _providerResolver.ResolveChatCompletionProvider(route);
+        if (!resolution.IsSuccess)
+            return ProviderExecutionOutcome.Failure(resolution.FailureValue!);
+
+        var provider = resolution.Provider!;
+
         // Try to acquire capacity reservation if coordinator is available
         RouteCapacityReservation? reservation = null;
         if (_capacityCoordinator != null)
@@ -74,7 +80,7 @@ public sealed class ChatExecutionService
         try
         {
             // Delegate to provider - Application does not contain provider-specific logic
-            var outcome = await _provider.ExecuteAsync(route, request, cancellationToken);
+            var outcome = await provider.ExecuteAsync(route, request, cancellationToken);
 
             // Passive health feedback: observe outcome without altering it
             if (outcome.IsSuccess)
@@ -119,6 +125,14 @@ public sealed class ChatExecutionService
         // Check cancellation first
         cancellationToken.ThrowIfCancellationRequested();
 
+        // Resolve the streaming provider before capacity reservation. Dispatch configuration
+        // failures must not consume capacity, call upstream, or degrade route health.
+        var resolution = _providerResolver.ResolveStreamingChatCompletionProvider(route);
+        if (!resolution.IsSuccess)
+            return StreamingExecutionOutcome.Failure(resolution.FailureValue!);
+
+        var streamingProvider = resolution.Provider!;
+
         // Try to acquire capacity reservation
         RouteCapacityReservation? reservation = null;
         if (_capacityCoordinator != null)
@@ -143,7 +157,7 @@ public sealed class ChatExecutionService
             cancellationToken.ThrowIfCancellationRequested();
 
             // Delegate to streaming provider
-            var executionOutcome = await _streamingProvider.ExecuteStreamingAsync(route, request, buffer, cancellationToken);
+            var executionOutcome = await streamingProvider.ExecuteStreamingAsync(route, request, buffer, cancellationToken);
 
             if (executionOutcome.IsSuccess)
             {

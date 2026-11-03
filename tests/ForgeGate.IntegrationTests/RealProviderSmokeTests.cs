@@ -2,6 +2,7 @@ using ForgeGate.Application.Chat;
 using ForgeGate.Application.Chat.Execution;
 using ForgeGate.Domain.Providers;
 using Microsoft.Extensions.Configuration;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -36,11 +37,13 @@ public class RealProviderSmokeTests
                 "OpenAI__ApiKey environment variable is required for live smoke.");
 
         // Build real provider with real HTTP client (no fake handler)
-        var config = new MemoryConfigurationSource();
-        var memoryConfig = new MemoryConfigurationProvider(config);
-        memoryConfig.Add("OpenAI:Endpoint", endpoint);
-        memoryConfig.Add("OpenAI:ApiKey", apiKey);
-        var configuration = new ConfigurationRoot(new[] { memoryConfig });
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["OpenAI:Endpoint"] = endpoint,
+                ["OpenAI:ApiKey"] = apiKey
+            })
+            .Build();
 
         var httpClient = new HttpClient();
         var provider = new ForgeGate.Infrastructure.Providers.OpenAICompatible.OpenAIChatCompletionProvider(

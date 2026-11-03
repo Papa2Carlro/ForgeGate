@@ -123,7 +123,7 @@ public class RouteResolutionTests
         prop?.SetValue(route.ModelRoute, "provider-model");
 
         var mockProvider = new InlineFakeProvider(new CanonicalChatResponse { Content = "ok" });
-        var service = new ChatExecutionService(mockProvider, new FakeStreamingChatCompletionProvider(), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
+        var service = new ChatExecutionService(new FakeProviderResolver(mockProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()));
         var request = new CanonicalChatRequest
         {
             RequestedModel = "client-model",

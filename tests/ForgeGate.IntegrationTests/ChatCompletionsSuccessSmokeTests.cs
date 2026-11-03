@@ -1,4 +1,5 @@
 using ForgeGate.Application.Chat;
+using ForgeGate.Application.Chat.Providers;
 using ForgeGate.Application.Chat.Streaming;
 using ForgeGate.Application.AgentGuard;
 using ForgeGate.Domain.Providers;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using ForgeGate.Application.Tests.Chat.TestDoubles;
 using ForgeGate.Infrastructure.Routing;
 using ForgeGate.Infrastructure.Providers.OpenAICompatible;
+using ForgeGate.Infrastructure.Providers.XKiro;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Configuration;
 using System.Net.Http;
@@ -49,10 +51,11 @@ public class ChatCompletionsSuccessSmokeTests : IClassFixture<WebApplicationFact
                 if (streamingDescriptor != null)
                     services.Remove(streamingDescriptor);
 
-                // Register fake providers
-                services.AddScoped<IChatCompletionProvider>(_ => new FakeChatCompletionProvider(
-                    new CanonicalChatResponse { Content = "Test response" }));
-                services.AddScoped<IStreamingChatCompletionProvider>(_ => new FakeStreamingChatCompletionProvider());
+                // Register fake providers via the required resolver
+                services.AddScoped<IProviderResolver>(_ => new FakeProviderResolver(
+                    new FakeChatCompletionProvider(
+                        new CanonicalChatResponse { Content = "Test response" }),
+                    new FakeStreamingChatCompletionProvider()));
 
                 // Override routing configuration to include test routes
                 var currentConfig = services.FirstOrDefault(d => d.ServiceType == typeof(IConfigureOptions<RoutingConfiguration>));
@@ -132,14 +135,15 @@ public class ChatCompletionsSuccessSmokeTests : IClassFixture<WebApplicationFact
                 if (streamingDescriptor != null)
                     services.Remove(streamingDescriptor);
 
-                // Register fake providers
-                services.AddScoped<IChatCompletionProvider>(_ => new FakeChatCompletionProvider(
-                    new CanonicalChatResponse
-                    {
-                        Content = "",
-                        ToolCalls = new[] { new ToolCallInvocation { Id = "1", Name = "ls", Arguments = "/workspace" } }
-                    }));
-                services.AddScoped<IStreamingChatCompletionProvider>(_ => new FakeStreamingChatCompletionProvider());
+                // Register fake providers via the required resolver
+                services.AddScoped<IProviderResolver>(_ => new FakeProviderResolver(
+                    new FakeChatCompletionProvider(
+                        new CanonicalChatResponse
+                        {
+                            Content = "",
+                            ToolCalls = new[] { new ToolCallInvocation { Id = "1", Name = "ls", Arguments = "/workspace" } }
+                        }),
+                    new FakeStreamingChatCompletionProvider()));
 
                 // Override routing configuration to include test routes
                 var currentConfig = services.FirstOrDefault(d => d.ServiceType == typeof(IConfigureOptions<RoutingConfiguration>));
@@ -224,20 +228,17 @@ public class ChatCompletionsSuccessSmokeTests : IClassFixture<WebApplicationFact
 
         var client = _factory.WithWebHostBuilder(builder =>
         {
+            // The real adapter reads its endpoint from configuration, so point it at the test host.
+            builder.ConfigureAppConfiguration((_, config) =>
+                config.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["OpenAI:Endpoint"] = "http://test/chat/completions"
+                }));
+
             builder.ConfigureServices(services =>
             {
-                // Replace streaming provider only (keep real chat provider)
-                var streamingDescriptor = services.FirstOrDefault(
-                    d => d.ServiceType == typeof(IStreamingChatCompletionProvider));
-                if (streamingDescriptor != null)
-                    services.Remove(streamingDescriptor);
-                services.AddScoped<IStreamingChatCompletionProvider>(_ => new FakeStreamingChatCompletionProvider());
-
-                // Replace the real OpenAI provider with a real instance using test HttpClient
-                var providerDescriptor = services.FirstOrDefault(
-                    d => d.ServiceType == typeof(IChatCompletionProvider));
-                if (providerDescriptor != null)
-                    services.Remove(providerDescriptor);
+                // Keep the real production resolver. The real OpenAI typed client is wired to the
+                // test HTTP handler below via AddHttpClient; no unkeyed provider override required.
 
                 // Remove default HttpClient registrations
                 var httpClientDescriptors = services.Where(d => d.ServiceType == typeof(HttpClient)).ToList();
@@ -251,21 +252,14 @@ public class ChatCompletionsSuccessSmokeTests : IClassFixture<WebApplicationFact
                 })
                 .ConfigurePrimaryHttpMessageHandler(() => testHandler);
 
-                // Add real provider with test HttpClient and test configuration
-                services.AddScoped<IChatCompletionProvider>(sp =>
-                {
-                    var httpClient = sp.GetRequiredService<IHttpClientFactory>()
-                        .CreateClient(typeof(OpenAIChatCompletionProvider).Name);
-                    // Create test configuration pointing to test server
-                    var memoryConfig = new Dictionary<string, string?>
-                    {
-                        ["OpenAI:Endpoint"] = "http://test/chat/completions"
-                    };
-                    var configurationBuilder = new ConfigurationBuilder();
-                    configurationBuilder.AddInMemoryCollection(memoryConfig);
-                    var testConfig = configurationBuilder.Build();
-                    return new OpenAIChatCompletionProvider(httpClient, testConfig);
-                });
+                // The real OpenAIChatCompletionProvider is resolved via the typed HttpClient
+                // registered above; no manual construction is required.
+
+                // Keep the real streaming and XKiro adapters behind non-network fake handlers.
+                services.AddHttpClient<OpenAIStreamingChatCompletionProvider>()
+                    .ConfigurePrimaryHttpMessageHandler(() => new FailingTestHandler());
+                services.AddHttpClient<XKiroChatCompletionProvider>()
+                    .ConfigurePrimaryHttpMessageHandler(() => new FailingTestHandler());
 
                 // Register NullAgentGuardEventEmitter (missing from Program.cs DI)
                 services.AddSingleton<IAgentGuardEventEmitter>(NullAgentGuardEventEmitter.Instance);

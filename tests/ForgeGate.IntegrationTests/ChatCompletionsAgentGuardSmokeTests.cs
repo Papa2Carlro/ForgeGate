@@ -1,4 +1,5 @@
 using ForgeGate.Application.Chat;
+using ForgeGate.Application.Chat.Providers;
 using ForgeGate.Application.Chat.Streaming;
 using ForgeGate.Application.AgentGuard;
 using ForgeGate.Domain.AgentGuard;
@@ -32,26 +33,15 @@ public class ChatCompletionsAgentGuardSmokeTests : IClassFixture<WebApplicationF
         {
             builder.ConfigureServices(services =>
             {
-                // Replace the real OpenAI provider with a test double
-                var providerDescriptor = services.FirstOrDefault(
-                    d => d.ServiceType == typeof(IChatCompletionProvider));
-                if (providerDescriptor != null)
-                    services.Remove(providerDescriptor);
-
-                // Also replace streaming provider
-                var streamingDescriptor = services.FirstOrDefault(
-                    d => d.ServiceType == typeof(IStreamingChatCompletionProvider));
-                if (streamingDescriptor != null)
-                    services.Remove(streamingDescriptor);
-
-                // Register fake providers
-                services.AddScoped<IChatCompletionProvider>(_ => new FakeChatCompletionProvider(
-                    new CanonicalChatResponse
-                    {
-                        Content = "",
-                        ToolCalls = new[] { new ToolCallInvocation { Id = "1", Name = "delete_file", Arguments = "/workspace/important.txt" } }
-                    }));
-                services.AddScoped<IStreamingChatCompletionProvider>(_ => new FakeStreamingChatCompletionProvider());
+                // Register fake providers via the required resolver
+                services.AddScoped<IProviderResolver>(_ => new FakeProviderResolver(
+                    new FakeChatCompletionProvider(
+                        new CanonicalChatResponse
+                        {
+                            Content = "",
+                            ToolCalls = new[] { new ToolCallInvocation { Id = "1", Name = "delete_file", Arguments = "/workspace/important.txt" } }
+                        }),
+                    new FakeStreamingChatCompletionProvider()));
 
                 // Replace AgentGuard with one that always denies
                 services.AddSingleton<IAgentGuard>(_ => new DenyingAgentGuard());
@@ -87,26 +77,15 @@ public class ChatCompletionsAgentGuardSmokeTests : IClassFixture<WebApplicationF
         {
             builder.ConfigureServices(services =>
             {
-                // Replace the real OpenAI provider with a test double
-                var providerDescriptor = services.FirstOrDefault(
-                    d => d.ServiceType == typeof(IChatCompletionProvider));
-                if (providerDescriptor != null)
-                    services.Remove(providerDescriptor);
-
-                // Also replace streaming provider
-                var streamingDescriptor = services.FirstOrDefault(
-                    d => d.ServiceType == typeof(IStreamingChatCompletionProvider));
-                if (streamingDescriptor != null)
-                    services.Remove(streamingDescriptor);
-
-                // Register fake providers
-                services.AddScoped<IChatCompletionProvider>(_ => new FakeChatCompletionProvider(
-                    new CanonicalChatResponse
-                    {
-                        Content = "",
-                        ToolCalls = new[] { new ToolCallInvocation { Id = "1", Name = "delete_file", Arguments = "/workspace/important.txt" } }
-                    }));
-                services.AddScoped<IStreamingChatCompletionProvider>(_ => new FakeStreamingChatCompletionProvider());
+                // Register fake providers via the required resolver
+                services.AddScoped<IProviderResolver>(_ => new FakeProviderResolver(
+                    new FakeChatCompletionProvider(
+                        new CanonicalChatResponse
+                        {
+                            Content = "",
+                            ToolCalls = new[] { new ToolCallInvocation { Id = "1", Name = "delete_file", Arguments = "/workspace/important.txt" } }
+                        }),
+                    new FakeStreamingChatCompletionProvider()));
 
                 // Replace AgentGuard with one that requires human approval
                 services.AddSingleton<IAgentGuard>(_ => new ApprovingAgentGuard());

@@ -101,7 +101,7 @@ public class StreamingChatCompletionOrchestratorAgentGuardTests
 
         var toolCalls = new[] { new ToolCallInvocation { Id = "1", Index = 0, Name = "read_file", Arguments = "{\"path\": \"/workspace/foo.txt\"}" } };
         var provider = new FakeStreamingProviderWithToolCalls(toolCalls);
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService, agentGuard);
 
         return (orchestrator, provider);
@@ -140,7 +140,7 @@ public class StreamingChatCompletionOrchestratorAgentGuardTests
 
         var toolCalls = new[] { new ToolCallInvocation { Id = "1", Index = 0, Name = "read_file", Arguments = "{\"path\": \"/workspace/foo.txt\"}" } };
         var provider = new FakeStreamingProviderWithToolCalls(toolCalls);
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
 
         return (orchestrator, provider);
@@ -241,7 +241,7 @@ public class StreamingChatCompletionOrchestratorAgentGuardTests
             new InMemoryRouteCapacityCoordinator());
 
         var provider = new FakeStreamingProvider(new[] { "data: {}\n" });
-        var executionService = new ChatExecutionService(new FakeChatCompletionProvider(), provider, new RouteHealthFeedback(health));
+        var executionService = new ChatExecutionService(new FakeProviderResolver(new FakeChatCompletionProvider(), provider), new RouteHealthFeedback(health));
         var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService, new FakeAgentGuardDeny());
 
         var request = MakeStreamingRequest();
