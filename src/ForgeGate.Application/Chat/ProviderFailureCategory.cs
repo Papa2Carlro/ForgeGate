@@ -19,5 +19,6 @@ public enum ProviderFailureCategory
     MalformedResponse,
     UnknownProviderFailure,
     ConcurrencyLimited,
-    AgentGuardDenied
+    AgentGuardDenied,
+    ProviderConfigurationFailure
 }
