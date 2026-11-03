@@ -2,10 +2,9 @@
 
 #nullable disable
 
-namespace ForgeGate.Infrastructure.Persistence.Migrations
-{
-    /// <inheritdoc />
-    public partial class AddLogicalModelsAndProviderModels : Migration
+namespace ForgeGate.Infrastructure.Persistence.Migrations;
+
+public partial class AddLogicalModelsAndProviderModels : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -70,4 +69,3 @@ namespace ForgeGate.Infrastructure.Persistence.Migrations
                 name: "logical_models");
         }
     }
-}

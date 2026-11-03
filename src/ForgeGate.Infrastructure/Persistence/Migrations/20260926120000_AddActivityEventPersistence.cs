@@ -2,9 +2,9 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace ForgeGate.Infrastructure.Persistence.Migrations
-{
-    public partial class AddActivityEventPersistence : Migration
+namespace ForgeGate.Infrastructure.Persistence.Migrations;
+
+public partial class AddActivityEventPersistence : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -36,4 +36,3 @@ namespace ForgeGate.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(name: "activity_events");
         }
     }
-}
