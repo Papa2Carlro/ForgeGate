@@ -9,15 +9,35 @@ namespace ForgeGate.Infrastructure.Tests;
 
 public class CatalogPostgreSqlTests
 {
-    private static string ConnectionString =>
-        "Host=localhost;Database=forgegate;Username=forgegate;Password=forgegate_dev";
-
     private static ForgeGateDbContext CreatePostgreSqlContext()
     {
+        var databaseUrl = Environment.GetEnvironmentVariable("FORGEGATE_TEST_DATABASE_URL");
+
+        if (string.IsNullOrWhiteSpace(databaseUrl))
+        {
+            throw new InvalidOperationException(
+                "Environment variable 'FORGEGATE_TEST_DATABASE_URL' is not set or is empty/whitespace. " +
+                "This variable is required to run PostgreSQL integration tests. " +
+                "Set it to a valid Npgsql connection string before running tests.");
+        }
+
+        EnsureAttestationAvailable();
+
         var options = new DbContextOptionsBuilder<ForgeGateDbContext>()
-            .UseNpgsql(ConnectionString)
+            .UseNpgsql(databaseUrl)
             .Options;
         return new ForgeGateDbContext(options);
+    }
+
+    private static void EnsureAttestationAvailable()
+    {
+        // Independent attestation is not yet implemented — block execution before
+        // any DbContext creation, connection opening, or SQL execution.
+        // This fail-closed gate ensures tests cannot run without proper attestation guarantees.
+        throw new InvalidOperationException(
+            "PostgreSQL integration tests are blocked until independent attestation " +
+            "of the target PostgreSQL session is implemented. " +
+            "Set up the required attestation guarantees before running these tests.");
     }
 
     [Fact]
