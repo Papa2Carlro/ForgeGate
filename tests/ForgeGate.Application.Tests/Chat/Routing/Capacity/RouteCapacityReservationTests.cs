@@ -303,6 +303,43 @@ public class RouteCapacityReservationTests
     }
 
     [Fact]
+    public async Task CallerCancellationDuringUpstreamExecution_ReleasesAcquiredCapacity()
+    {
+        var route = ModelRoute.FromIdsWithOptions(
+            ProviderId.From("test"),
+            LogicalModelId.From("model"),
+            ModelRouteId.From("r1"),
+            "native",
+            enabled: true,
+            capabilities: ModelCapability.None,
+            qualityTier: DeclaredQualityTier.Acceptable,
+            maxConcurrentExecutions: 1);
+        var coordinator = new InMemoryRouteCapacityCoordinator();
+        var blockingProvider = new BlockingCancellingProvider();
+        var service = new ChatExecutionService(new FakeProviderResolver(blockingProvider, new FakeStreamingChatCompletionProvider()), new RouteHealthFeedback(new InMemoryRouteHealthStateProvider()), coordinator);
+
+        var request = new CanonicalChatRequest
+        {
+            RequestedModel = "model",
+            Messages = new List<CanonicalChatMessage> { new() { Role = "user", Content = "hi" } }
+        };
+
+        using var cts = new CancellationTokenSource();
+        var execution = service.ExecuteAsync(request, route, cts.Token);
+
+        // Cancellation happens only after the provider has been entered, which proves the
+        // reservation was already acquired before the cancellation was observed.
+        await blockingProvider.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1, coordinator.GetActiveCount(route.ModelRouteId));
+
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await execution);
+
+        Assert.Equal(1, blockingProvider.NonStreamingCallCount);
+        Assert.Equal(0, coordinator.GetActiveCount(route.ModelRouteId));
+    }
+
+    [Fact]
     public async Task UnexpectedException_ReleasesCapacity()
     {
         var route = ModelRoute.FromIdsWithOptions(

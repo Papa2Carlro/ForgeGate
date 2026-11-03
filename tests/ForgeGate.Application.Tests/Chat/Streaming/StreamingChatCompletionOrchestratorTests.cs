@@ -663,5 +663,58 @@ public class StreamingChatCompletionOrchestratorTests
         await Assert.ThrowsAsync<OperationCanceledException>(async () => await orchestrator.ExecuteStreamingAsync(request, buffer, cts.Token));
     }
 
+    [Fact]
+    public async Task ExecuteStreamingAsync_CancelledDuringUpstream_DoesNotFailoverAndReleasesCapacity()
+    {
+        // Given: two eligible routes in the same tier, so a failover candidate exists.
+        var health = new InMemoryRouteHealthStateProvider();
+        var coordinator = new InMemoryRouteCapacityCoordinator();
+        var config = MakeStreamingConfig(
+            ("gpt-4-1", "gpt-4-turbo-1", DeclaredQualityTier.Preferred, 1),
+            ("gpt-4-2", "gpt-4-turbo-2", DeclaredQualityTier.Preferred, 1));
+        var resolver = new ConfiguredRouteResolver(
+            Options.Create(config),
+            new HardRouteEligibilityEvaluator(),
+            new RouteHealthRanker(health),
+            coordinator);
+
+        var blockingProvider = new BlockingCancellingProvider();
+        var providerResolver = new FakeProviderResolver(new FakeChatCompletionProvider(), blockingProvider);
+        var executionService = new ChatExecutionService(providerResolver, new RouteHealthFeedback(health), coordinator);
+        var orchestrator = new StreamingChatCompletionOrchestrator(resolver, executionService);
+
+        var request = new StreamingChatRequest
+        {
+            BaseRequest = new CanonicalChatRequest
+            {
+                RequestedModel = "gpt-4",
+                Messages = new List<CanonicalChatMessage>
+                {
+                    new() { Role = "user", Content = "Test" }
+                }
+            },
+            Stream = true
+        };
+        var buffer = new StreamingBuffer();
+        using var cts = new CancellationTokenSource();
+
+        // When
+        var execution = orchestrator.ExecuteStreamingAsync(request, buffer, cts.Token);
+
+        // Cancellation happens only after the first upstream provider has been entered,
+        // proving capacity has already been acquired and the failover candidate is still available.
+        await blockingProvider.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var firstRouteId = ModelRouteId.From("gpt-4-1:gpt-4-turbo-1");
+        Assert.Equal(1, coordinator.GetActiveCount(firstRouteId));
+
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await execution);
+
+        // Then: no failover to the second route, and the reservation is released.
+        Assert.Equal(1, blockingProvider.StreamingCallCount);
+        Assert.Single(providerResolver.StreamingResolutionCalls);
+        Assert.Equal(0, coordinator.GetActiveCount(firstRouteId));
+    }
+
     #endregion
 }
