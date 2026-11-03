@@ -22,11 +22,11 @@ namespace ForgeGate.IntegrationTests;
 /// <summary>
 /// HTTP smoke tests for successful chat completion paths through the server.
 /// </summary>
-public class ChatCompletionsSuccessSmokeTests : IClassFixture<WebApplicationFactory<Program>>
+public class ChatCompletionsSuccessSmokeTests : IClassFixture<AuthenticatedForgeGateFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly AuthenticatedForgeGateFactory _factory;
 
-    public ChatCompletionsSuccessSmokeTests(WebApplicationFactory<Program> factory)
+    public ChatCompletionsSuccessSmokeTests(AuthenticatedForgeGateFactory factory)
     {
         _factory = factory;
     }
@@ -81,7 +81,7 @@ public class ChatCompletionsSuccessSmokeTests : IClassFixture<WebApplicationFact
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request
         var requestBody = """
@@ -169,7 +169,7 @@ public class ChatCompletionsSuccessSmokeTests : IClassFixture<WebApplicationFact
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request
         var requestBody = """
@@ -289,7 +289,7 @@ public class ChatCompletionsSuccessSmokeTests : IClassFixture<WebApplicationFact
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request
         var requestBody = """

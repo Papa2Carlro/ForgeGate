@@ -1,6 +1,8 @@
+using ForgeGate.Api.Providers;
 using ForgeGate.Application.Chat;
 using ForgeGate.Application.Chat.Execution;
 using ForgeGate.Application.Chat.Providers;
+using ForgeGate.Application.Providers;
 using ForgeGate.Application.Chat.Routing.Resolution;
 using ForgeGate.Application.Chat.Routing.Health;
 using ForgeGate.Application.Chat.Routing.Capacity;
@@ -20,6 +22,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services
 builder.Services.AddControllers();
+builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -33,6 +36,17 @@ builder.Services.AddDbContext<ForgeGate.Infrastructure.Persistence.ForgeGateDbCo
         options.UseNpgsql(connectionString);
     }
 });
+
+// Add API key authentication stores (scoped to match the scoped DbContext)
+builder.Services.AddScoped<IApiKeyStore, ApiKeyStore>();
+builder.Services.AddScoped<IForgeGateTenantStore, TenantStore>();
+
+// Register the ForgeGate API key authentication scheme.
+// Endpoints explicitly select it via [Authorize(AuthenticationSchemes = "ForgeGateApiKey")].
+builder.Services.AddAuthentication()
+    .AddScheme<ForgeGateApiKeyAuthOptions, ForgeGateApiKeyAuthHandler>(
+        "ForgeGateApiKey",
+        _ => { });
 
 // Add HTTP client for provider adapters. Concrete adapters are registered exclusively
 // through typed clients and resolved explicitly by IProviderResolver.
@@ -79,6 +93,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 // Map controllers

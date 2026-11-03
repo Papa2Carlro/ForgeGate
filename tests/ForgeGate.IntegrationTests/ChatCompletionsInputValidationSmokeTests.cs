@@ -16,11 +16,11 @@ namespace ForgeGate.IntegrationTests;
 /// <summary>
 /// HTTP smoke tests for input validation paths through the server.
 /// </summary>
-public class ChatCompletionsInputValidationSmokeTests : IClassFixture<WebApplicationFactory<Program>>
+public class ChatCompletionsInputValidationSmokeTests : IClassFixture<AuthenticatedForgeGateFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly AuthenticatedForgeGateFactory _factory;
 
-    public ChatCompletionsInputValidationSmokeTests(WebApplicationFactory<Program> factory)
+    public ChatCompletionsInputValidationSmokeTests(AuthenticatedForgeGateFactory factory)
     {
         _factory = factory;
     }
@@ -68,7 +68,7 @@ public class ChatCompletionsInputValidationSmokeTests : IClassFixture<WebApplica
     public async Task PostChatCompletions_WithNullBody_Returns400()
     {
         // Arrange - create client with fake providers and a route
-        var client = CreateClientWithFakeProviders().CreateClient();
+        var client = CreateClientWithFakeProviders().CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send request with empty body but valid Content-Type
         // ASP.NET will attempt model binding and fail, triggering controller validation
@@ -92,7 +92,7 @@ public class ChatCompletionsInputValidationSmokeTests : IClassFixture<WebApplica
     public async Task PostChatCompletions_WithEmptyModel_Returns400()
     {
         // Arrange
-        var client = CreateClientWithFakeProviders().CreateClient();
+        var client = CreateClientWithFakeProviders().CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send valid JSON with empty model
         var requestBody = """
@@ -125,7 +125,7 @@ public class ChatCompletionsInputValidationSmokeTests : IClassFixture<WebApplica
     public async Task PostChatCompletions_WithEmptyMessages_Returns400()
     {
         // Arrange
-        var client = CreateClientWithFakeProviders().CreateClient();
+        var client = CreateClientWithFakeProviders().CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send valid JSON with empty messages array
         var requestBody = """
@@ -158,7 +158,7 @@ public class ChatCompletionsInputValidationSmokeTests : IClassFixture<WebApplica
     public async Task PostChatCompletions_WithInvalidRole_Returns400()
     {
         // Arrange
-        var client = CreateClientWithFakeProviders().CreateClient();
+        var client = CreateClientWithFakeProviders().CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send request with invalid message role
         var requestBody = """

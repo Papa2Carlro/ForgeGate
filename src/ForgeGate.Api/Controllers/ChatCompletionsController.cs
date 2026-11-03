@@ -5,12 +5,14 @@ using ForgeGate.Application.Chat.Routing.Resolution;
 using ForgeGate.Application.Chat.Streaming;
 using ForgeGate.Domain.Providers;
 using ForgeGate.Domain.AgentGuard;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ForgeGate.Api.Controllers;
 
 [ApiController]
 [Route("v1")]
+[Authorize(AuthenticationSchemes = "ForgeGateApiKey")]
 public sealed class ChatCompletionsController : ControllerBase
 {
     private readonly IChatCompletionOrchestrator _orchestrator;

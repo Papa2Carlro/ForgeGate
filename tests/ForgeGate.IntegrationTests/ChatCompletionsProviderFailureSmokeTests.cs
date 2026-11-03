@@ -19,11 +19,11 @@ namespace ForgeGate.IntegrationTests;
 /// <summary>
 /// HTTP smoke tests for provider failure and failover paths through the server.
 /// </summary>
-public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplicationFactory<Program>>
+public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<AuthenticatedForgeGateFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly AuthenticatedForgeGateFactory _factory;
 
-    public ChatCompletionsProviderFailureSmokeTests(WebApplicationFactory<Program> factory)
+    public ChatCompletionsProviderFailureSmokeTests(AuthenticatedForgeGateFactory factory)
     {
         _factory = factory;
     }
@@ -105,7 +105,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request; provider will receive 502 response
         var requestBody = """
@@ -234,7 +234,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request; provider will receive malformed JSON
         var requestBody = """
@@ -358,7 +358,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request
         var requestBody = """
@@ -476,7 +476,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request
         var requestBody = """
@@ -593,7 +593,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request
         var requestBody = """
@@ -705,7 +705,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request; provider will throw HttpRequestException
         var requestBody = """
@@ -817,7 +817,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request; provider will encounter a timeout exception
         var requestBody = """
@@ -936,7 +936,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request; provider will receive 408 timeout
         var requestBody = """
@@ -1055,7 +1055,7 @@ public class ChatCompletionsProviderFailureSmokeTests : IClassFixture<WebApplica
                         };
                     });
             });
-        }).CreateClient();
+        }).CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request; provider will receive 400
         var requestBody = """

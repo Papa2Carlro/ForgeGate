@@ -18,11 +18,11 @@ namespace ForgeGate.IntegrationTests;
 /// <summary>
 /// HTTP smoke tests for Agent Guard integration through the server.
 /// </summary>
-public class ChatCompletionsAgentGuardSmokeTests : IClassFixture<WebApplicationFactory<Program>>
+public class ChatCompletionsAgentGuardSmokeTests : IClassFixture<AuthenticatedForgeGateFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly AuthenticatedForgeGateFactory _factory;
 
-    public ChatCompletionsAgentGuardSmokeTests(WebApplicationFactory<Program> factory)
+    public ChatCompletionsAgentGuardSmokeTests(AuthenticatedForgeGateFactory factory)
     {
         _factory = factory;
     }
@@ -123,7 +123,7 @@ public class ChatCompletionsAgentGuardSmokeTests : IClassFixture<WebApplicationF
     public async Task PostChatCompletions_WithAgentGuardDeny_Returns403()
     {
         // Arrange - create client with fake providers and a deny-gatekeeping agent guard
-        var client = CreateClientWithDenyAgentGuard().CreateClient();
+        var client = CreateClientWithDenyAgentGuard().CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request with tool call that will be denied
         var requestBody = """
@@ -157,7 +157,7 @@ public class ChatCompletionsAgentGuardSmokeTests : IClassFixture<WebApplicationF
     public async Task PostChatCompletions_WithAgentGuardRequiresApproval_Returns409()
     {
         // Arrange - create client with fake providers and an approval-requiring agent guard
-        var client = CreateClientWithApprovingAgentGuard().CreateClient();
+        var client = CreateClientWithApprovingAgentGuard().CreateAuthenticatedClient(_factory.ApiKey);
 
         // Act - send HTTP request with tool call that requires approval
         var requestBody = """
