@@ -12,6 +12,9 @@ public sealed record TenantPolicy
 
     /// <summary>Max in-flight chat requests for the tenant. Null = unbounded; otherwise must be &gt;= 1.</summary>
     public int? MaxConcurrentRequests { get; init; }
+
+    /// <summary>Max chat requests started within any sliding 60-second window. Null = unbounded; otherwise must be &gt;= 1.</summary>
+    public int? RequestsPerMinute { get; init; }
 }
 
 public interface ITenantPolicyProvider
@@ -32,6 +35,9 @@ public sealed class StaticTenantPolicyProvider : ITenantPolicyProvider
             if (policy.MaxConcurrentRequests is < 1)
                 throw new ArgumentOutOfRangeException(
                     nameof(policies), $"Tenant '{tenant}': MaxConcurrentRequests must be >= 1 when set.");
+            if (policy.RequestsPerMinute is < 1)
+                throw new ArgumentOutOfRangeException(
+                    nameof(policies), $"Tenant '{tenant}': RequestsPerMinute must be >= 1 when set.");
         }
         _policies = new Dictionary<string, TenantPolicy>(policies, StringComparer.Ordinal);
     }
@@ -44,7 +50,8 @@ public enum TenantAccessStatus
 {
     Allowed,
     ModelNotAllowed,
-    ConcurrencyLimited
+    ConcurrencyLimited,
+    RateLimited
 }
 
 public sealed class TenantAccessResult : IDisposable
@@ -76,12 +83,19 @@ public interface ITenantAccessGate
 /// <summary>In-process gate. Counters reset on restart and are not shared between instances.</summary>
 public sealed class InMemoryTenantAccessGate : ITenantAccessGate
 {
+    private static readonly TimeSpan RateWindow = TimeSpan.FromMinutes(1);
+
     private readonly ITenantPolicyProvider _policies;
+    private readonly TimeProvider _time;
     private readonly Dictionary<string, int> _inFlight = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Queue<DateTimeOffset>> _starts = new(StringComparer.Ordinal);
     private readonly object _lock = new();
 
-    public InMemoryTenantAccessGate(ITenantPolicyProvider policies)
-        => _policies = policies ?? throw new ArgumentNullException(nameof(policies));
+    public InMemoryTenantAccessGate(ITenantPolicyProvider policies, TimeProvider? time = null)
+    {
+        _policies = policies ?? throw new ArgumentNullException(nameof(policies));
+        _time = time ?? TimeProvider.System;
+    }
 
     public TenantAccessResult TryEnter(string? tenantId, string requestedModel)
     {
@@ -94,16 +108,40 @@ public sealed class InMemoryTenantAccessGate : ITenantAccessGate
         if (policy.AllowedModels != null && !policy.AllowedModels.Contains(requestedModel))
             return TenantAccessResult.Denied(TenantAccessStatus.ModelNotAllowed);
 
-        if (policy.MaxConcurrentRequests is not int max)
+        if (policy.MaxConcurrentRequests == null && policy.RequestsPerMinute == null)
             return TenantAccessResult.Allowed();
 
         lock (_lock)
         {
-            _inFlight.TryGetValue(tenantId, out var current);
-            if (current >= max)
-                return TenantAccessResult.Denied(TenantAccessStatus.ConcurrencyLimited);
-            _inFlight[tenantId] = current + 1;
+            // Both checks pass before either counter changes: a denial never consumes budget.
+            var current = 0;
+            if (policy.MaxConcurrentRequests is int max)
+            {
+                _inFlight.TryGetValue(tenantId, out current);
+                if (current >= max)
+                    return TenantAccessResult.Denied(TenantAccessStatus.ConcurrencyLimited);
+            }
+
+            var now = _time.GetUtcNow();
+            if (policy.RequestsPerMinute is int rpm)
+            {
+                if (!_starts.TryGetValue(tenantId, out var starts))
+                    _starts[tenantId] = starts = new Queue<DateTimeOffset>();
+                while (starts.Count > 0 && now - starts.Peek() >= RateWindow)
+                    starts.Dequeue();
+                if (starts.Count >= rpm)
+                    return TenantAccessResult.Denied(TenantAccessStatus.RateLimited);
+                starts.Enqueue(now);
+            }
+
+            if (policy.MaxConcurrentRequests != null)
+            {
+                _inFlight[tenantId] = current + 1;
+            }
         }
+
+        if (policy.MaxConcurrentRequests == null)
+            return TenantAccessResult.Allowed();
 
         return TenantAccessResult.Allowed(() =>
         {

@@ -112,7 +112,8 @@ builder.Services.AddScoped<IAgentGuard, AgentGuardService>();
 // Correction loop budget (opt-in). 0 or missing = disabled; negative values fail at startup.
 // Recommended range: 1-5 (see Docs/decisions/correction-loop-framework.md).
 // Per-tenant policy (opt-in per tenant; tenants without an entry are unrestricted).
-// Tenants:<tenantId>:AllowedModels = [logical model ids], Tenants:<tenantId>:MaxConcurrentRequests = n (>= 1).
+// Tenants:<tenantId>:AllowedModels = [logical model ids], Tenants:<tenantId>:MaxConcurrentRequests = n (>= 1),
+// Tenants:<tenantId>:RequestsPerMinute = n (>= 1, sliding 60s window).
 builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantPolicyProvider>(_ =>
 {
     var policies = new Dictionary<string, ForgeGate.Application.Tenants.TenantPolicy>();
@@ -122,7 +123,8 @@ builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantPolicyProvide
         policies[tenant.Key] = new ForgeGate.Application.Tenants.TenantPolicy
         {
             AllowedModels = models == null ? null : new HashSet<string>(models, StringComparer.Ordinal),
-            MaxConcurrentRequests = tenant.GetValue<int?>("MaxConcurrentRequests")
+            MaxConcurrentRequests = tenant.GetValue<int?>("MaxConcurrentRequests"),
+            RequestsPerMinute = tenant.GetValue<int?>("RequestsPerMinute")
         };
     }
     return new ForgeGate.Application.Tenants.StaticTenantPolicyProvider(policies);

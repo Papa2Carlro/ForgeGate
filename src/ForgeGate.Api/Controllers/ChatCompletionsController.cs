@@ -132,10 +132,14 @@ public sealed class ChatCompletionsController : ControllerBase
                     {
                         Error = new OpenAIError
                         {
-                            Message = "Too many concurrent requests for this tenant",
+                            Message = access.Status == TenantAccessStatus.RateLimited
+                                ? "Request rate limit exceeded for this tenant"
+                                : "Too many concurrent requests for this tenant",
                             Type = "rate_limit_error",
                             Param = null,
-                            Code = "tenant_concurrency_limited"
+                            Code = access.Status == TenantAccessStatus.RateLimited
+                                ? "tenant_rate_limited"
+                                : "tenant_concurrency_limited"
                         }
                     });
             }

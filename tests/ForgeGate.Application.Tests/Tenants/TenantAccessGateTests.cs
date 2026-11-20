@@ -93,6 +93,70 @@ public class TenantAccessGateTests
         Assert.True(a.IsAllowed && b.IsAllowed);
     }
 
+    private sealed class ManualTime : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private static InMemoryTenantAccessGate RateGate(TenantPolicy policy, ManualTime time) =>
+        new(new StaticTenantPolicyProvider(new Dictionary<string, TenantPolicy> { ["t1"] = policy }), time);
+
+    [Fact]
+    public void RateLimit_DeniesAfterLimit_AndRecoversAfterWindow()
+    {
+        var time = new ManualTime();
+        var gate = RateGate(new TenantPolicy { RequestsPerMinute = 2 }, time);
+
+        Assert.True(gate.TryEnter("t1", "m").IsAllowed);
+        time.Now += TimeSpan.FromSeconds(30);
+        Assert.True(gate.TryEnter("t1", "m").IsAllowed);
+        Assert.Equal(TenantAccessStatus.RateLimited, gate.TryEnter("t1", "m").Status);
+
+        time.Now += TimeSpan.FromSeconds(31); // first request left the window
+        Assert.True(gate.TryEnter("t1", "m").IsAllowed);
+        Assert.Equal(TenantAccessStatus.RateLimited, gate.TryEnter("t1", "m").Status);
+    }
+
+    [Fact]
+    public void RateLimit_IsPerTenant_AndDeniedRequestsDoNotCount()
+    {
+        var time = new ManualTime();
+        var gate = new InMemoryTenantAccessGate(new StaticTenantPolicyProvider(new Dictionary<string, TenantPolicy>
+        {
+            ["a"] = new() { RequestsPerMinute = 1 },
+            ["b"] = new() { RequestsPerMinute = 1 }
+        }), time);
+
+        Assert.True(gate.TryEnter("a", "m").IsAllowed);
+        Assert.Equal(TenantAccessStatus.RateLimited, gate.TryEnter("a", "m").Status);
+        Assert.True(gate.TryEnter("b", "m").IsAllowed);
+
+        time.Now += TimeSpan.FromSeconds(60); // only the single accepted request counted
+        Assert.True(gate.TryEnter("a", "m").IsAllowed);
+    }
+
+    [Fact]
+    public void ConcurrencyDenial_DoesNotConsumeRateBudget()
+    {
+        var time = new ManualTime();
+        var gate = RateGate(new TenantPolicy { MaxConcurrentRequests = 1, RequestsPerMinute = 2 }, time);
+
+        var first = gate.TryEnter("t1", "m");
+        Assert.True(first.IsAllowed);
+        Assert.Equal(TenantAccessStatus.ConcurrencyLimited, gate.TryEnter("t1", "m").Status);
+        first.Dispose();
+
+        Assert.True(gate.TryEnter("t1", "m").IsAllowed); // 2nd accepted request, budget not burned by the denial
+    }
+
+    [Fact]
+    public void InvalidRequestsPerMinute_FailsFast()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new StaticTenantPolicyProvider(
+            new Dictionary<string, TenantPolicy> { ["t"] = new() { RequestsPerMinute = 0 } }));
+    }
+
     [Fact]
     public void InvalidMaxConcurrent_FailsFast()
     {
