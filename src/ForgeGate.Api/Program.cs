@@ -50,8 +50,16 @@ var databaseConfigured = !string.IsNullOrWhiteSpace(
     builder.Configuration.GetConnectionString("ForgeGate")
     ?? Environment.GetEnvironmentVariable("FORGEGATE_DATABASE_URL"));
 // Chat activity events (provider attempts, Agent Guard decisions): persisted only with a database.
+if (!databaseConfigured)
+{
+    builder.Services.AddSingleton<ForgeGate.Application.Tenants.IActivityUsageReader,
+        ForgeGate.Application.Tenants.EmptyActivityUsageReader>();
+}
+
 if (databaseConfigured)
 {
+    builder.Services.AddScoped<ForgeGate.Application.Tenants.IActivityUsageReader,
+        ForgeGate.Infrastructure.Persistence.Stores.ActivityUsageReader>();
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ForgeGate.Application.Chat.Activity.IChatActivityRecorder,
         ForgeGate.Api.Hosting.HttpChatActivityRecorder>();
