@@ -14,6 +14,7 @@ public sealed class ForgeGateDbContext : DbContext
     public DbSet<LogicalModelEntity> LogicalModels => Set<LogicalModelEntity>();
     public DbSet<ProviderModelEntity> ProviderModels => Set<ProviderModelEntity>();
     public DbSet<ActivityEventEntity> ActivityEvents => Set<ActivityEventEntity>();
+    public DbSet<TenantPolicyEntity> TenantPolicies => Set<TenantPolicyEntity>();
     public DbSet<UserEntity> Users => Set<UserEntity>();
     public DbSet<TenantEntity> Tenants => Set<TenantEntity>();
     public DbSet<TenantMembershipEntity> TenantMemberships => Set<TenantMembershipEntity>();
@@ -78,6 +79,17 @@ public sealed class ForgeGateDbContext : DbContext
             entity.Property(e => e.Detail).HasColumnName("detail").HasMaxLength(512).HasColumnType("text");
             entity.HasIndex(e => e.OccurredAt);
             entity.HasIndex(e => new { e.TenantId, e.OccurredAt });
+        });
+
+        modelBuilder.Entity<TenantPolicyEntity>(entity =>
+        {
+            entity.ToTable("tenant_policies");
+            entity.HasKey(e => e.TenantId);
+            entity.Property(e => e.TenantId).HasColumnName("tenant_id").IsRequired().HasMaxLength(256).HasColumnType("text");
+            entity.Property(e => e.AllowedModels).HasColumnName("allowed_models").HasColumnType("text[]");
+            entity.Property(e => e.MaxConcurrentRequests).HasColumnName("max_concurrent_requests");
+            entity.Property(e => e.RequestsPerMinute).HasColumnName("requests_per_minute");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").IsRequired();
         });
 
         modelBuilder.Entity<UserEntity>(entity =>

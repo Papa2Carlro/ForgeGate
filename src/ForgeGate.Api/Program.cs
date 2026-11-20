@@ -79,7 +79,12 @@ if (databaseConfigured && builder.Configuration.GetValue("Retention:ActivityClea
 builder.Services.AddAuthentication()
     .AddScheme<ForgeGateApiKeyAuthOptions, ForgeGateApiKeyAuthHandler>(
         "ForgeGateApiKey",
-        _ => { });
+        _ => { })
+    // Operator admin key (SHA-256 digest in Admin:ApiKeyDigest / env Admin__ApiKeyDigest).
+    // Without a digest the admin API rejects every request.
+    .AddScheme<ForgeGateAdminAuthOptions, ForgeGateAdminAuthHandler>(
+        ForgeGateAdminAuth.Scheme,
+        o => o.ApiKeyDigest = builder.Configuration["Admin:ApiKeyDigest"]);
 
 // Add HTTP client for provider adapters. Concrete adapters are registered exclusively
 // through typed clients and resolved explicitly by IProviderResolver.
@@ -117,26 +122,53 @@ builder.Services.AddScoped<IPolicyEvaluator, BasicPolicyEvaluator>();
 builder.Services.AddScoped<ILayer3Evaluator, BasicLayer3Evaluator>();
 builder.Services.AddScoped<IAgentGuard, AgentGuardService>();
 
-// Correction loop budget (opt-in). 0 or missing = disabled; negative values fail at startup.
-// Recommended range: 1-5 (see Docs/decisions/correction-loop-framework.md).
-// Per-tenant policy (opt-in per tenant; tenants without an entry are unrestricted).
-// Tenants:<tenantId>:AllowedModels = [logical model ids], Tenants:<tenantId>:MaxConcurrentRequests = n (>= 1),
-// Tenants:<tenantId>:RequestsPerMinute = n (>= 1, sliding 60s window).
-builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantPolicyProvider>(_ =>
+// Per-tenant policy (opt-in per tenant; tenants without a policy are unrestricted).
+// Base policy from configuration:
+//   Tenants:<tenantId>:AllowedModels = [logical model ids], Tenants:<tenantId>:MaxConcurrentRequests = n (>= 1),
+//   Tenants:<tenantId>:RequestsPerMinute = n (>= 1, sliding 60s window).
+// With a database, overrides managed through the admin API (tenant_policies) take precedence per
+// tenant and are cached for Admin:PolicyCacheSeconds (default 30).
+var configPolicies = new Dictionary<string, ForgeGate.Application.Tenants.TenantPolicy>();
+foreach (var tenant in builder.Configuration.GetSection("Tenants").GetChildren())
 {
-    var policies = new Dictionary<string, ForgeGate.Application.Tenants.TenantPolicy>();
-    foreach (var tenant in builder.Configuration.GetSection("Tenants").GetChildren())
+    var models = tenant.GetSection("AllowedModels").Get<string[]>();
+    configPolicies[tenant.Key] = new ForgeGate.Application.Tenants.TenantPolicy
     {
-        var models = tenant.GetSection("AllowedModels").Get<string[]>();
-        policies[tenant.Key] = new ForgeGate.Application.Tenants.TenantPolicy
+        AllowedModels = models == null ? null : new HashSet<string>(models, StringComparer.Ordinal),
+        MaxConcurrentRequests = tenant.GetValue<int?>("MaxConcurrentRequests"),
+        RequestsPerMinute = tenant.GetValue<int?>("RequestsPerMinute")
+    };
+}
+var configPolicyProvider = new ForgeGate.Application.Tenants.StaticTenantPolicyProvider(configPolicies);
+
+if (databaseConfigured)
+{
+    var cacheSeconds = builder.Configuration.GetValue("Admin:PolicyCacheSeconds", 30.0);
+    builder.Services.AddScoped<ForgeGate.Application.Tenants.ITenantPolicyStore,
+        ForgeGate.Infrastructure.Persistence.Stores.TenantPolicyStore>();
+    builder.Services.AddSingleton(sp => new ForgeGate.Application.Tenants.CachedTenantPolicyProvider(
+        configPolicyProvider,
+        () =>
         {
-            AllowedModels = models == null ? null : new HashSet<string>(models, StringComparer.Ordinal),
-            MaxConcurrentRequests = tenant.GetValue<int?>("MaxConcurrentRequests"),
-            RequestsPerMinute = tenant.GetValue<int?>("RequestsPerMinute")
-        };
-    }
-    return new ForgeGate.Application.Tenants.StaticTenantPolicyProvider(policies);
-});
+            using var scope = sp.GetRequiredService<IServiceScopeFactory>().CreateScope();
+            return scope.ServiceProvider
+                .GetRequiredService<ForgeGate.Application.Tenants.ITenantPolicyStore>().LoadAll();
+        },
+        TimeSpan.FromSeconds(cacheSeconds),
+        onLoadFailure: ex => sp.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("ForgeGate.TenantPolicy")
+            .LogWarning(ex, "Failed to load tenant policies; using the previous snapshot")));
+    builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantPolicyProvider>(
+        sp => sp.GetRequiredService<ForgeGate.Application.Tenants.CachedTenantPolicyProvider>());
+    builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantPolicyCache>(
+        sp => sp.GetRequiredService<ForgeGate.Application.Tenants.CachedTenantPolicyProvider>());
+}
+else
+{
+    builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantPolicyStore,
+        ForgeGate.Application.Tenants.UnavailableTenantPolicyStore>();
+    builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantPolicyProvider>(configPolicyProvider);
+}
 builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantAccessGate,
     ForgeGate.Application.Tenants.InMemoryTenantAccessGate>();
 builder.Services.AddSingleton<ForgeGate.Application.Providers.ILogicalModelMapping>(_ =>
@@ -151,6 +183,8 @@ builder.Services.AddSingleton<ForgeGate.Application.Providers.ILogicalModelMappi
     }
     return new ForgeGate.Application.Providers.StaticLogicalModelMapping(map);
 });
+// Correction loop budget (opt-in). 0 or missing = disabled; negative values fail at startup.
+// Recommended range: 1-5 (see Docs/decisions/correction-loop-framework.md).
 builder.Services.AddSingleton(new ForgeGate.Application.Chat.Correction.CorrectionBudget(
     builder.Configuration.GetValue<int?>("AgentGuard:CorrectionBudget") ?? 0));
 
