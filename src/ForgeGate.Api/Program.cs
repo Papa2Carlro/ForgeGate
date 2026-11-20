@@ -98,6 +98,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// Opt-in diagnostics for the Session Resolver investigation (off by default).
+if (app.Configuration.GetValue<bool>("Diagnostics:LogRequestMetadata"))
+{
+    app.UseMiddleware<ForgeGate.Api.Diagnostics.RequestMetadataDiagnosticsMiddleware>();
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 
