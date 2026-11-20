@@ -1,4 +1,5 @@
 using ForgeGate.Application.AgentGuard;
+using ForgeGate.Application.Chat.Correction;
 using ForgeGate.Application.Chat.Execution;
 using ForgeGate.Application.Chat.Routing.Capacity;
 using ForgeGate.Application.Chat.Routing.Resolution;
@@ -29,15 +30,22 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
     private readonly IRouteResolver _routeResolver;
     private readonly ChatExecutionService _chatExecutionService;
     private readonly IAgentGuard? _agentGuard;
+    private readonly CorrectionBudget _correctionBudget;
 
+    /// <param name="correctionBudget">
+    /// Finite correction budget after a policy Deny. Defaults to
+    /// <see cref="CorrectionBudget.Disabled"/> (opt-in; Deny is returned immediately).
+    /// </param>
     public StreamingChatCompletionOrchestrator(
         IRouteResolver routeResolver,
         ChatExecutionService chatExecutionService,
-        IAgentGuard? agentGuard = null)
+        IAgentGuard? agentGuard = null,
+        CorrectionBudget? correctionBudget = null)
     {
         _routeResolver = routeResolver ?? throw new ArgumentNullException(nameof(routeResolver));
         _chatExecutionService = chatExecutionService ?? throw new ArgumentNullException(nameof(chatExecutionService));
         _agentGuard = agentGuard;
+        _correctionBudget = correctionBudget ?? CorrectionBudget.Disabled;
     }
 
     public async Task<StreamingExecutionOutcome> ExecuteStreamingAsync(
@@ -123,10 +131,11 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
                         buffer.Commit();
                     }
 
-                    // Evaluate tool calls through Agent Guard if present
-                    var toolCallOutcome = outcome.ToolCalls?.Count > 0
-                        ? EvaluateToolCalls(outcome.ToolCalls)
-                        : null;
+                    // Evaluate tool calls through Agent Guard if present, with a bounded
+                    // correction loop after policy Deny. Nothing has reached the client yet:
+                    // chunks are only returned with the final Success outcome.
+                    var toolCallOutcome = await EvaluateWithCorrectionAsync(
+                        request, resolvedRoute, outcome, buffer, cancellationToken);
                     if (toolCallOutcome != null)
                     {
                         return toolCallOutcome;
@@ -175,10 +184,93 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
         }
     }
 
-    private StreamingExecutionOutcome? EvaluateToolCalls(IReadOnlyList<ToolCallInvocation> toolCalls)
+    private sealed record ToolCallEvaluation(
+        StreamingExecutionOutcome? Outcome,
+        AgentGuardResult? Denied,
+        ToolCallInvocation? DeniedToolCall);
+
+    /// <summary>
+    /// Returns null when the (possibly corrected) tool calls are allowed and the buffer
+    /// holds the final response; otherwise the terminal failure outcome.
+    /// With the default (disabled) budget this behaves exactly as a single evaluation.
+    /// Each correction round clears the buffer, re-runs the stream on the same route and
+    /// re-enters the full Agent Guard pipeline.
+    /// </summary>
+    private async Task<StreamingExecutionOutcome?> EvaluateWithCorrectionAsync(
+        StreamingChatRequest request,
+        ModelRoute route,
+        StreamingExecutionOutcome initial,
+        StreamingBuffer buffer,
+        CancellationToken cancellationToken)
+    {
+        var tracker = new CorrectionLoopTracker(_correctionBudget);
+        var currentRequest = request;
+        var current = initial;
+
+        while (true)
+        {
+            var evaluation = current.ToolCalls?.Count > 0
+                ? EvaluateToolCalls(current.ToolCalls)
+                : new ToolCallEvaluation(null, null, null);
+
+            if (evaluation.Outcome == null)
+            {
+                return null;
+            }
+
+            if (evaluation.Denied == null
+                || evaluation.DeniedToolCall == null
+                || !tracker.Next(evaluation.Denied).ShouldCorrect)
+            {
+                return evaluation.Outcome;
+            }
+
+            var feedback = CorrectionFeedback.TryBuild(evaluation.Denied, evaluation.DeniedToolCall);
+            if (feedback == null)
+            {
+                // Malformed correction input (e.g. no denial reason): original Deny stands.
+                return evaluation.Outcome;
+            }
+
+            // The denied attempt's text is not reconstructed from SSE chunks; only the tool call is recorded.
+            currentRequest = new StreamingChatRequest
+            {
+                BaseRequest = CorrectionFeedback.AppendCorrectionTurn(
+                    currentRequest.BaseRequest, null, evaluation.DeniedToolCall, feedback),
+                Stream = currentRequest.Stream,
+                MaxTokens = currentRequest.MaxTokens,
+                Temperature = currentRequest.Temperature
+            };
+
+            // Discard the denied attempt entirely (also resets commit state).
+            buffer.Clear();
+
+            current = await _chatExecutionService.ExecuteStreamingAsync(
+                currentRequest, route, buffer, cancellationToken);
+
+            if (!current.IsSuccess)
+            {
+                return StreamingExecutionOutcome.Failure(
+                    current.FailureValue ?? new ProviderFailure
+                    {
+                        Category = ProviderFailureCategory.UnknownProviderFailure,
+                        Retryability = ProviderFailureRetryability.NotRetryable,
+                        Scope = ProviderFailureScope.ModelRoute,
+                        SanitizedUpstreamMessage = "Unknown execution failure"
+                    });
+            }
+
+            if (buffer.GetBufferedChunks().Count > 0)
+            {
+                buffer.Commit();
+            }
+        }
+    }
+
+    private ToolCallEvaluation EvaluateToolCalls(IReadOnlyList<ToolCallInvocation> toolCalls)
     {
         if (_agentGuard == null || toolCalls.Count == 0)
-            return null;
+            return new ToolCallEvaluation(null, null, null);
 
         foreach (var toolCall in toolCalls)
         {
@@ -193,13 +285,16 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
 
             if (!guardResult.IsSuccess)
             {
-                return StreamingExecutionOutcome.Failure(new ProviderFailure
-                {
-                    Category = ProviderFailureCategory.AgentGuardDenied,
-                    Retryability = ProviderFailureRetryability.NotRetryable,
-                    Scope = ProviderFailureScope.Request,
-                    SanitizedUpstreamMessage = $"Agent Guard pipeline failed: {guardResult.FailureStage} - {guardResult.FailureReason}"
-                });
+                return new ToolCallEvaluation(
+                    StreamingExecutionOutcome.Failure(new ProviderFailure
+                    {
+                        Category = ProviderFailureCategory.AgentGuardDenied,
+                        Retryability = ProviderFailureRetryability.NotRetryable,
+                        Scope = ProviderFailureScope.Request,
+                        SanitizedUpstreamMessage = $"Agent Guard pipeline failed: {guardResult.FailureStage} - {guardResult.FailureReason}"
+                    }),
+                    null,
+                    null);
             }
 
             switch (guardResult.Decision)
@@ -207,26 +302,32 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
                 case PolicyDecision.Allow:
                     continue; // All tool calls allowed, proceed
                 case PolicyDecision.Deny:
-                    return StreamingExecutionOutcome.Failure(new ProviderFailure
-                    {
-                        Category = ProviderFailureCategory.AgentGuardDenied,
-                        Retryability = ProviderFailureRetryability.NotRetryable,
-                        Scope = ProviderFailureScope.Request,
-                        SanitizedUpstreamMessage = $"Agent Guard: tool call '{toolCall.Name}' denied by policy",
-                        PolicyDecision = PolicyDecision.Deny
-                    });
+                    return new ToolCallEvaluation(
+                        StreamingExecutionOutcome.Failure(new ProviderFailure
+                        {
+                            Category = ProviderFailureCategory.AgentGuardDenied,
+                            Retryability = ProviderFailureRetryability.NotRetryable,
+                            Scope = ProviderFailureScope.Request,
+                            SanitizedUpstreamMessage = $"Agent Guard: tool call '{toolCall.Name}' denied by policy",
+                            PolicyDecision = PolicyDecision.Deny
+                        }),
+                        guardResult,
+                        toolCall);
                 case PolicyDecision.RequireHumanApproval:
-                    return StreamingExecutionOutcome.Failure(new ProviderFailure
-                    {
-                        Category = ProviderFailureCategory.AgentGuardDenied,
-                        Retryability = ProviderFailureRetryability.NotRetryable,
-                        Scope = ProviderFailureScope.Request,
-                        SanitizedUpstreamMessage = $"Agent Guard: tool call '{toolCall.Name}' requires human approval",
-                        PolicyDecision = PolicyDecision.RequireHumanApproval
-                    });
+                    return new ToolCallEvaluation(
+                        StreamingExecutionOutcome.Failure(new ProviderFailure
+                        {
+                            Category = ProviderFailureCategory.AgentGuardDenied,
+                            Retryability = ProviderFailureRetryability.NotRetryable,
+                            Scope = ProviderFailureScope.Request,
+                            SanitizedUpstreamMessage = $"Agent Guard: tool call '{toolCall.Name}' requires human approval",
+                            PolicyDecision = PolicyDecision.RequireHumanApproval
+                        }),
+                        null,
+                        null);
             }
         }
 
-        return null;
+        return new ToolCallEvaluation(null, null, null);
     }
 }

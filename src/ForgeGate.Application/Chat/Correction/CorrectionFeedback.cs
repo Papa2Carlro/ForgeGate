@@ -44,12 +44,45 @@ public static class CorrectionFeedback
         return sb.ToString();
     }
 
-    public static string DescribeCandidate(CanonicalChatResponse response, ToolCallInvocation toolCall)
+    /// <summary>
+    /// Assistant-side message that records the denied candidate in the correction turn.
+    /// <paramref name="content"/> is the assistant text when available (null/empty for pure tool calls).
+    /// </summary>
+    public static string DescribeCandidate(string? content, ToolCallInvocation toolCall)
     {
         var call = $"[tool call] {DescribeToolCall(toolCall)}";
-        return string.IsNullOrWhiteSpace(response.Content)
+        return string.IsNullOrWhiteSpace(content)
             ? call
-            : $"{response.Content}\n{call}";
+            : $"{content}\n{call}";
+    }
+
+    /// <summary>
+    /// Appends the denied candidate and the correction feedback to the conversation.
+    /// </summary>
+    public static CanonicalChatRequest AppendCorrectionTurn(
+        CanonicalChatRequest request,
+        string? candidateContent,
+        ToolCallInvocation deniedToolCall,
+        string feedback)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(deniedToolCall);
+        ArgumentNullException.ThrowIfNull(feedback);
+
+        return request with
+        {
+            Messages = request.Messages
+                .Concat(new[]
+                {
+                    new CanonicalChatMessage
+                    {
+                        Role = "assistant",
+                        Content = DescribeCandidate(candidateContent, deniedToolCall)
+                    },
+                    new CanonicalChatMessage { Role = "user", Content = feedback }
+                })
+                .ToList()
+        };
     }
 
     private static string DescribeToolCall(ToolCallInvocation toolCall) =>

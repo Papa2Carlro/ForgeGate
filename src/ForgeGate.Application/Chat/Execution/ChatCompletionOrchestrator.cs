@@ -211,20 +211,8 @@ public sealed class ChatCompletionOrchestrator : IChatCompletionOrchestrator
                 return new GuardedResponse(null, evaluation.Outcome);
             }
 
-            currentRequest = currentRequest with
-            {
-                Messages = currentRequest.Messages
-                    .Concat(new[]
-                    {
-                        new CanonicalChatMessage
-                        {
-                            Role = "assistant",
-                            Content = CorrectionFeedback.DescribeCandidate(response, evaluation.DeniedToolCall)
-                        },
-                        new CanonicalChatMessage { Role = "user", Content = feedback }
-                    })
-                    .ToList()
-            };
+            currentRequest = CorrectionFeedback.AppendCorrectionTurn(
+                currentRequest, response.Content, evaluation.DeniedToolCall, feedback);
 
             var next = await _chatExecutionService.ExecuteAsync(currentRequest, route, cancellationToken);
             if (!next.IsSuccess)

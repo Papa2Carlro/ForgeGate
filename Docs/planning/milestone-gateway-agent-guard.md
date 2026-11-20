@@ -27,7 +27,7 @@
 - Alert formatting: **IMPLEMENTED**
 - Degraded supervision audit events: **IMPLEMENTED**
 - Correction loop: budget decided (1/3/5, 0 = disabled); wired into non-streaming `ChatCompletionOrchestrator` as opt-in (default budget = disabled; same route, feedback as extra `user` message, full re-evaluation per round)
-- Correction loop NOT wired into `StreamingChatCompletionOrchestrator` (post-commit boundary — needs owner decision)
+- Correction loop also wired into `StreamingChatCompletionOrchestrator` (same opt-in budget): the provider-committed buffer is only returned to the client with the final Success, so a denied attempt is discarded via `buffer.Clear()` and the stream re-run on the same route; only the final attempt's chunks are returned
 - Budget is configured via `AgentGuard:CorrectionBudget` in appsettings (default 0 = disabled; negative fails at startup)
 - Next work: streaming decision, then Slices 34+ (require owner decisions)
 
