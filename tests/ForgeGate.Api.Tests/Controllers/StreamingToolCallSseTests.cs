@@ -101,7 +101,9 @@ public class StreamingToolCallSseTests
     {
         // Given
         var toolCall = new ToolCallInvocation
-        {            Index = 0,            Id = "call_special",
+        {
+            Index = 0,
+            Id = "call_special",
             Name = "test_func",
             Arguments = "{\"path\": \"C:\\\\Users\\\\test\\\\file.txt\", \"line\": 42}"
         };
@@ -121,8 +123,9 @@ public class StreamingToolCallSseTests
         // Given
         var toolCalls = new List<ToolCallInvocation>
         {
-            new ToolCallInvocation { Id = "call_1", Name = "test", Arguments = "{}" }
-        };Index = 0, 
+            new ToolCallInvocation { Index = 0, Id = "call_1", Name = "test", Arguments = "{}" }
+        };
+
         var outcome = StreamingExecutionOutcome.Success(
             bufferedChunks: Array.Empty<string>(),
             isCommitted: true,
