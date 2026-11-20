@@ -1,9 +1,15 @@
+using System.Text.Json.Serialization;
+
 namespace ForgeGate.Infrastructure.Providers.XKiro;
 
 public sealed record XKiroCatalogItem
 {
     public required string Id { get; init; }
+
+    [JsonPropertyName("display_name")]
     public string? DisplayName { get; init; }
+
+    [JsonPropertyName("access_tier")]
     public string? AccessTier { get; init; }
     public XKiroCapabilities? Capabilities { get; init; }
 }
