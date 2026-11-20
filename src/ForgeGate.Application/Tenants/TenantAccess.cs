@@ -58,17 +58,21 @@ public sealed class TenantAccessResult : IDisposable
 {
     private Action? _release;
 
-    private TenantAccessResult(TenantAccessStatus status, Action? release)
+    private TenantAccessResult(TenantAccessStatus status, Action? release, TimeSpan? retryAfter = null)
     {
         Status = status;
         _release = release;
+        RetryAfter = retryAfter;
     }
+
+    /// <summary>When a rate-limited caller may retry. Null when unknown or not applicable.</summary>
+    public TimeSpan? RetryAfter { get; }
 
     public TenantAccessStatus Status { get; }
     public bool IsAllowed => Status == TenantAccessStatus.Allowed;
 
     public static TenantAccessResult Allowed(Action? release = null) => new(TenantAccessStatus.Allowed, release);
-    public static TenantAccessResult Denied(TenantAccessStatus status) => new(status, null);
+    public static TenantAccessResult Denied(TenantAccessStatus status, TimeSpan? retryAfter = null) => new(status, null, retryAfter);
 
     /// <summary>Releases the concurrency slot (idempotent).</summary>
     public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
@@ -130,7 +134,8 @@ public sealed class InMemoryTenantAccessGate : ITenantAccessGate
                 while (starts.Count > 0 && now - starts.Peek() >= RateWindow)
                     starts.Dequeue();
                 if (starts.Count >= rpm)
-                    return TenantAccessResult.Denied(TenantAccessStatus.RateLimited);
+                    return TenantAccessResult.Denied(
+                        TenantAccessStatus.RateLimited, starts.Peek() + RateWindow - now);
                 starts.Enqueue(now);
             }
 

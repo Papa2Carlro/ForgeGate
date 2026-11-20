@@ -111,7 +111,9 @@ public class TenantAccessGateTests
         Assert.True(gate.TryEnter("t1", "m").IsAllowed);
         time.Now += TimeSpan.FromSeconds(30);
         Assert.True(gate.TryEnter("t1", "m").IsAllowed);
-        Assert.Equal(TenantAccessStatus.RateLimited, gate.TryEnter("t1", "m").Status);
+        var limited = gate.TryEnter("t1", "m");
+        Assert.Equal(TenantAccessStatus.RateLimited, limited.Status);
+        Assert.Equal(TimeSpan.FromSeconds(30), limited.RetryAfter); // oldest request leaves the window in 30s
 
         time.Now += TimeSpan.FromSeconds(31); // first request left the window
         Assert.True(gate.TryEnter("t1", "m").IsAllowed);

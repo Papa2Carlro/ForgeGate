@@ -117,6 +117,12 @@ public sealed class ChatCompletionsController : ControllerBase
                 request.Model);
             if (!access.IsAllowed)
             {
+                if (access.RetryAfter is TimeSpan retryAfter)
+                {
+                    Response.Headers["Retry-After"] =
+                        Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+
                 return access.Status == TenantAccessStatus.ModelNotAllowed
                     ? StatusCode(StatusCodes.Status403Forbidden, new OpenAIErrorResponse
                     {
