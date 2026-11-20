@@ -52,7 +52,15 @@ A parameterized stub (budget as configurable input, no default) CAN be built now
 | Full pipeline re-entry | **DEFAULT ASSUMPTION** — inferred from `correction-loop.md` flow |
 | Implementation boundary | **RESOLVED** — orchestration-layer stub only; no runtime contract changes |
 
-**Slice 33 status: BLOCKED on numeric retry budget values.**
+> **UPDATE 2026-11-20 — numeric budget DECIDED FOR V0.1 (owner):**
+> `recommended_min = 1`, `default = 3`, `recommended_max = 5`.
+> `configured_budget = 0` **disables correction** (Deny returned immediately); negative values are invalid.
+> One unit = one correction attempt after a `Deny`; the initial evaluation is not counted.
+> Slice 33 is **UNBLOCKED** for the parameterized orchestration stub
+> (`CorrectionBudget`, `CorrectionLoopTracker` in `ForgeGate.Application.Chat.Correction`).
+> The text below is preserved as history.
+
+**Slice 33 status (historical): BLOCKED on numeric retry budget values.**
 - Stub framework (parameterized, no default) can be designed: eligibility gating + configurable budget parameter + recommended-range model.
 - Production implementation requires an owner decision specifying `recommended_min`, `recommended_max`, and `default` values before it can proceed.
 

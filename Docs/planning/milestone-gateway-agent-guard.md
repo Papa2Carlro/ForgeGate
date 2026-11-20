@@ -26,7 +26,8 @@
 - Structured event logging: **IMPLEMENTED** (in-memory emission, no persistence — see Slice 35)
 - Alert formatting: **IMPLEMENTED**
 - Degraded supervision audit events: **IMPLEMENTED**
-- Next unblocked work: none in the Agent Guard chain; Slices 33+ require owner decisions
+- Correction loop: budget decided (1/3/5, 0 = disabled); decision logic implemented; orchestrator wiring pending
+- Next work: wire the tracker into the orchestrators, then Slices 34+ (require owner decisions)
 
 ## Forward Implementation Roadmap (Slices 30–39)
 
@@ -37,7 +38,7 @@
 | 30 | Structured Event Emission | Slice 29 | COMPLETED | CLOSED | IAgentGuardEventEmitter, AgentGuardEvent type, NullEmitter, wired into AgentGuardService | — |
 | 31 | Alert Formatter | Slice 30 | COMPLETED | CLOSED | AlertFormatter: StructuredEvent→User-visible notification per ADR#9 | — |
 | 32 | Degraded Supervision Audit | Slice 30 | COMPLETED | PARTIALLY CLOSED | DegradedAuditEvent types (SemanticPolicyUnavailable, AllowedUnderFailOpen, etc.), recording logic | Event name/schema not fully finalized (per degraded-audit.md) |
-| 33 | Correction Loop Framework | Slice 31 | BLOCKED | OPEN | ICorrectionLoop orchestrator stub, bounded retry framework | ① Correction prompt design ② Retry count/budget ③ Eligibility conditions (per backlog.md + deferred-triggers.md) |
+| 33 | Correction Loop Framework | Slice 31 | PARTIAL | DECIDED V0.1 | CorrectionBudget + CorrectionLoopTracker (decision logic, budget 1/3/5, 0 = disabled). Orchestrator wiring and feedback DTO still pending | Actionable-denial criteria (D8) and DTO representation (D11) deferred |
 | 34 | Session Context Integration | Slice 32 | BLOCKED | OPEN | Session-aware event enrichment, contextual evidence piping to Layer 3 | ① VS Code Custom Endpoint metadata inspection ② Stable conversation identifier design ③ Fallback fingerprint (per backlog.md) |
 | 35 | Persistence Data Model | Slice 33 | BLOCKED | OPEN | EF Core entities for AgentGuardEvent, migration scripts, projection ownership | ① First durable entities/events schema ② Payload redaction/retention defaults (per backlog.md) |
 | 36 | Semantic Escalation Framework | Slice 34 | BLOCKED | OPEN | ISemanticReasoner interface, escalation decision logic, threshold checking | ① Risk/suspicion score definition ② Escalation threshold values ③ Policy Reasoner model ④ Deterministic false-positive review (per mvp-status.md + triggers.md) |
