@@ -41,6 +41,23 @@ builder.Services.AddDbContext<ForgeGate.Infrastructure.Persistence.ForgeGateDbCo
 builder.Services.AddScoped<IApiKeyStore, ApiKeyStore>();
 builder.Services.AddScoped<IForgeGateTenantStore, TenantStore>();
 
+// Activity events + retention (365-day policy). The cleanup runs in the background only when a
+// database is configured, and can be disabled with Retention:ActivityCleanupEnabled=false.
+builder.Services.AddScoped<IActivityStore, ForgeGate.Infrastructure.Persistence.Stores.ActivityStore>();
+builder.Services.AddScoped<IRetentionService, RetentionService>();
+
+var databaseConfigured = !string.IsNullOrWhiteSpace(
+    builder.Configuration.GetConnectionString("ForgeGate")
+    ?? Environment.GetEnvironmentVariable("FORGEGATE_DATABASE_URL"));
+if (databaseConfigured && builder.Configuration.GetValue("Retention:ActivityCleanupEnabled", true))
+{
+    var cleanupHours = builder.Configuration.GetValue("Retention:ActivityCleanupIntervalHours", 24.0);
+    builder.Services.AddHostedService(sp => new ForgeGate.Api.Hosting.ActivityRetentionHostedService(
+        sp.GetRequiredService<IServiceScopeFactory>(),
+        sp.GetRequiredService<ILogger<ForgeGate.Api.Hosting.ActivityRetentionHostedService>>(),
+        TimeSpan.FromHours(cleanupHours)));
+}
+
 // Register the ForgeGate API key authentication scheme.
 // Endpoints explicitly select it via [Authorize(AuthenticationSchemes = "ForgeGateApiKey")].
 builder.Services.AddAuthentication()
