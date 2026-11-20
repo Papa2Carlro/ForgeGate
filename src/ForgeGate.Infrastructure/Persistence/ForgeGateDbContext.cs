@@ -74,7 +74,10 @@ public sealed class ForgeGateDbContext : DbContext
             entity.Property(e => e.ProviderModelId).HasColumnName("provider_model_id").HasMaxLength(256).HasColumnType("text");
             entity.Property(e => e.CorrelationId).HasColumnName("correlation_id").HasMaxLength(256).HasColumnType("text");
             entity.Property(e => e.Success).HasColumnName("success").IsRequired();
+            entity.Property(e => e.TenantId).HasColumnName("tenant_id").HasMaxLength(256).HasColumnType("text");
+            entity.Property(e => e.Detail).HasColumnName("detail").HasMaxLength(512).HasColumnType("text");
             entity.HasIndex(e => e.OccurredAt);
+            entity.HasIndex(e => new { e.TenantId, e.OccurredAt });
         });
 
         modelBuilder.Entity<UserEntity>(entity =>

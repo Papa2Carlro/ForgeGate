@@ -8,9 +8,15 @@ public class ProviderCatalogIngestionService : IProviderCatalogIngestionService
     private readonly IProviderCatalog _catalog;
     private readonly IProviderModelStore _store;
     private readonly IActivityStore _activityStore;
+    private readonly ILogicalModelMapping _mapping;
 
-    public ProviderCatalogIngestionService(IProviderCatalog catalog, IProviderModelStore store, IActivityStore activityStore)
+    public ProviderCatalogIngestionService(
+        IProviderCatalog catalog,
+        IProviderModelStore store,
+        IActivityStore activityStore,
+        ILogicalModelMapping? mapping = null)
     {
+        _mapping = mapping ?? StaticLogicalModelMapping.Empty;
         _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _activityStore = activityStore ?? throw new ArgumentNullException(nameof(activityStore));
@@ -57,7 +63,7 @@ public class ProviderCatalogIngestionService : IProviderCatalogIngestionService
                     Id = ProviderModelId.From(Guid.NewGuid().ToString()),
                     ProviderId = providerId,
                     ProviderNativeModelId = entry.NativeModelId,
-                    LogicalModelId = null,
+                    LogicalModelId = _mapping.Resolve(providerId, entry.NativeModelId),
                     DisplayName = entry.DisplayName,
                     AccessTier = entry.AccessTier,
                     Capabilities = entry.Capabilities,
@@ -67,9 +73,11 @@ public class ProviderCatalogIngestionService : IProviderCatalogIngestionService
             }
             else
             {
+                var mapped = _mapping.Resolve(providerId, entry.NativeModelId) ?? existing.LogicalModelId;
                 bool metadataChanged = existing.DisplayName != entry.DisplayName
                     || existing.AccessTier != entry.AccessTier
-                    || existing.Capabilities != entry.Capabilities;
+                    || existing.Capabilities != entry.Capabilities
+                    || existing.LogicalModelId != mapped;
 
                 if (metadataChanged || existing.LifecycleStatus != ProviderModelLifecycleStatus.Active)
                 {
@@ -78,7 +86,7 @@ public class ProviderCatalogIngestionService : IProviderCatalogIngestionService
                         Id = existing.Id,
                         ProviderId = existing.ProviderId,
                         ProviderNativeModelId = existing.ProviderNativeModelId,
-                        LogicalModelId = existing.LogicalModelId,
+                        LogicalModelId = mapped,
                         DisplayName = entry.DisplayName,
                         AccessTier = entry.AccessTier,
                         Capabilities = entry.Capabilities,

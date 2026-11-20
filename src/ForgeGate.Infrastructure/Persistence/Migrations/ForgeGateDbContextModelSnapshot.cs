@@ -38,6 +38,11 @@ namespace ForgeGate.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("correlation_id");
 
+                    b.Property<string>("Detail")
+                        .HasMaxLength(512)
+                        .HasColumnType("text")
+                        .HasColumnName("detail");
+
                     b.Property<DateTimeOffset>("OccurredAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("occurred_at");
@@ -56,9 +61,16 @@ namespace ForgeGate.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("success");
 
+                    b.Property<string>("TenantId")
+                        .HasMaxLength(256)
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OccurredAt");
+
+                    b.HasIndex("TenantId", "OccurredAt");
 
                     b.ToTable("activity_events", (string)null);
                 });

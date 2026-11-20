@@ -49,6 +49,14 @@ builder.Services.AddScoped<IRetentionService, RetentionService>();
 var databaseConfigured = !string.IsNullOrWhiteSpace(
     builder.Configuration.GetConnectionString("ForgeGate")
     ?? Environment.GetEnvironmentVariable("FORGEGATE_DATABASE_URL"));
+// Chat activity events (provider attempts, Agent Guard decisions): persisted only with a database.
+if (databaseConfigured)
+{
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<ForgeGate.Application.Chat.Activity.IChatActivityRecorder,
+        ForgeGate.Api.Hosting.HttpChatActivityRecorder>();
+}
+
 if (databaseConfigured && builder.Configuration.GetValue("Retention:ActivityCleanupEnabled", true))
 {
     var cleanupHours = builder.Configuration.GetValue("Retention:ActivityCleanupIntervalHours", 24.0);
@@ -103,6 +111,36 @@ builder.Services.AddScoped<IAgentGuard, AgentGuardService>();
 
 // Correction loop budget (opt-in). 0 or missing = disabled; negative values fail at startup.
 // Recommended range: 1-5 (see Docs/decisions/correction-loop-framework.md).
+// Per-tenant policy (opt-in per tenant; tenants without an entry are unrestricted).
+// Tenants:<tenantId>:AllowedModels = [logical model ids], Tenants:<tenantId>:MaxConcurrentRequests = n (>= 1).
+builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantPolicyProvider>(_ =>
+{
+    var policies = new Dictionary<string, ForgeGate.Application.Tenants.TenantPolicy>();
+    foreach (var tenant in builder.Configuration.GetSection("Tenants").GetChildren())
+    {
+        var models = tenant.GetSection("AllowedModels").Get<string[]>();
+        policies[tenant.Key] = new ForgeGate.Application.Tenants.TenantPolicy
+        {
+            AllowedModels = models == null ? null : new HashSet<string>(models, StringComparer.Ordinal),
+            MaxConcurrentRequests = tenant.GetValue<int?>("MaxConcurrentRequests")
+        };
+    }
+    return new ForgeGate.Application.Tenants.StaticTenantPolicyProvider(policies);
+});
+builder.Services.AddSingleton<ForgeGate.Application.Tenants.ITenantAccessGate,
+    ForgeGate.Application.Tenants.InMemoryTenantAccessGate>();
+builder.Services.AddSingleton<ForgeGate.Application.Providers.ILogicalModelMapping>(_ =>
+{
+    var section = builder.Configuration.GetSection("Catalog:LogicalModelMap");
+    var map = new Dictionary<string, IReadOnlyDictionary<string, string>>();
+    foreach (var provider in section.GetChildren())
+    {
+        map[provider.Key] = provider.GetChildren()
+            .Where(c => !string.IsNullOrWhiteSpace(c.Value))
+            .ToDictionary(c => c.Key, c => c.Value!);
+    }
+    return new ForgeGate.Application.Providers.StaticLogicalModelMapping(map);
+});
 builder.Services.AddSingleton(new ForgeGate.Application.Chat.Correction.CorrectionBudget(
     builder.Configuration.GetValue<int?>("AgentGuard:CorrectionBudget") ?? 0));
 

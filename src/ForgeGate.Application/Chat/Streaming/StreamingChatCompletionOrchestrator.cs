@@ -1,4 +1,5 @@
 using ForgeGate.Application.AgentGuard;
+using ForgeGate.Application.Chat.Activity;
 using ForgeGate.Application.Chat.Correction;
 using ForgeGate.Application.Chat.Execution;
 using ForgeGate.Application.Chat.Routing.Capacity;
@@ -31,6 +32,7 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
     private readonly ChatExecutionService _chatExecutionService;
     private readonly IAgentGuard? _agentGuard;
     private readonly CorrectionBudget _correctionBudget;
+    private readonly IChatActivityRecorder _activity;
 
     /// <param name="correctionBudget">
     /// Finite correction budget after a policy Deny. Defaults to
@@ -40,8 +42,10 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
         IRouteResolver routeResolver,
         ChatExecutionService chatExecutionService,
         IAgentGuard? agentGuard = null,
-        CorrectionBudget? correctionBudget = null)
+        CorrectionBudget? correctionBudget = null,
+        IChatActivityRecorder? activityRecorder = null)
     {
+        _activity = activityRecorder ?? NullChatActivityRecorder.Instance;
         _routeResolver = routeResolver ?? throw new ArgumentNullException(nameof(routeResolver));
         _chatExecutionService = chatExecutionService ?? throw new ArgumentNullException(nameof(chatExecutionService));
         _agentGuard = agentGuard;
@@ -210,7 +214,7 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
         while (true)
         {
             var evaluation = current.ToolCalls?.Count > 0
-                ? EvaluateToolCalls(current.ToolCalls)
+                ? await EvaluateToolCallsAsync(current.ToolCalls, route, cancellationToken)
                 : new ToolCallEvaluation(null, null, null);
 
             if (evaluation.Outcome == null)
@@ -267,7 +271,10 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
         }
     }
 
-    private ToolCallEvaluation EvaluateToolCalls(IReadOnlyList<ToolCallInvocation> toolCalls)
+    private async Task<ToolCallEvaluation> EvaluateToolCallsAsync(
+        IReadOnlyList<ToolCallInvocation> toolCalls,
+        ModelRoute route,
+        CancellationToken cancellationToken)
     {
         if (_agentGuard == null || toolCalls.Count == 0)
             return new ToolCallEvaluation(null, null, null);
@@ -282,6 +289,7 @@ public sealed class StreamingChatCompletionOrchestrator : IStreamingChatCompleti
             };
 
             var guardResult = _agentGuard.Evaluate(action);
+            await _activity.RecordAsync(ChatActivityFactory.GuardDecision(route, guardResult), cancellationToken);
 
             if (!guardResult.IsSuccess)
             {

@@ -13,7 +13,9 @@ public static class ActivityEventMappingProfile
         ProviderId = model.ProviderId,
         ProviderModelId = model.ProviderModelId,
         CorrelationId = model.CorrelationId,
-        Success = model.Success
+        Success = model.Success,
+        TenantId = model.TenantId,
+        Detail = model.Detail
     };
 
     public static ActivityEvent ToDomain(this ActivityEventEntity entity) => new()
@@ -24,6 +26,8 @@ public static class ActivityEventMappingProfile
         ProviderId = entity.ProviderId,
         ProviderModelId = entity.ProviderModelId,
         CorrelationId = entity.CorrelationId,
-        Success = entity.Success
+        Success = entity.Success,
+        TenantId = entity.TenantId,
+        Detail = entity.Detail
     };
 }

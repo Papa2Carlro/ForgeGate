@@ -1,3 +1,4 @@
+using ForgeGate.Application.Chat.Activity;
 using ForgeGate.Application.Chat.Providers;
 using ForgeGate.Application.Chat.Routing.Health;
 using ForgeGate.Application.Chat.Routing.Capacity;
@@ -15,12 +16,15 @@ public sealed class ChatExecutionService
     private readonly IProviderResolver _providerResolver;
     private readonly IRouteHealthFeedback _healthFeedback;
     private readonly IRouteCapacityCoordinator? _capacityCoordinator;
+    private readonly IChatActivityRecorder _activity;
 
     public ChatExecutionService(
         IProviderResolver providerResolver,
         IRouteHealthFeedback healthFeedback,
-        IRouteCapacityCoordinator? capacityCoordinator = null)
+        IRouteCapacityCoordinator? capacityCoordinator = null,
+        IChatActivityRecorder? activityRecorder = null)
     {
+        _activity = activityRecorder ?? NullChatActivityRecorder.Instance;
         _providerResolver = providerResolver ?? throw new ArgumentNullException(nameof(providerResolver));
         _healthFeedback = healthFeedback ?? throw new ArgumentNullException(nameof(healthFeedback));
         _capacityCoordinator = capacityCoordinator;
@@ -81,6 +85,9 @@ public sealed class ChatExecutionService
         {
             // Delegate to provider - Application does not contain provider-specific logic
             var outcome = await provider.ExecuteAsync(route, request, cancellationToken);
+            await _activity.RecordAsync(
+                ChatActivityFactory.ProviderAttempt(route, outcome.IsSuccess, outcome.FailureValue),
+                cancellationToken);
 
             // Passive health feedback: observe outcome without altering it
             if (outcome.IsSuccess)
@@ -158,6 +165,9 @@ public sealed class ChatExecutionService
 
             // Delegate to streaming provider
             var executionOutcome = await streamingProvider.ExecuteStreamingAsync(route, request, buffer, cancellationToken);
+            await _activity.RecordAsync(
+                ChatActivityFactory.ProviderAttempt(route, executionOutcome.IsSuccess, executionOutcome.FailureValue),
+                cancellationToken);
 
             if (executionOutcome.IsSuccess)
             {

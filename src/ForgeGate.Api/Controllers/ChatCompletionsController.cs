@@ -3,6 +3,7 @@ using ForgeGate.Application.Chat;
 using ForgeGate.Application.Chat.Execution;
 using ForgeGate.Application.Chat.Routing.Resolution;
 using ForgeGate.Application.Chat.Streaming;
+using ForgeGate.Application.Tenants;
 using ForgeGate.Domain.Providers;
 using ForgeGate.Domain.AgentGuard;
 using Microsoft.AspNetCore.Authorization;
@@ -18,10 +19,14 @@ public sealed class ChatCompletionsController : ControllerBase
     private readonly IChatCompletionOrchestrator _orchestrator;
     private readonly IStreamingChatCompletionOrchestrator _streamingOrchestrator;
 
+    private readonly ITenantAccessGate _tenantAccess;
+
     public ChatCompletionsController(
         IChatCompletionOrchestrator orchestrator,
-        IStreamingChatCompletionOrchestrator streamingOrchestrator)
+        IStreamingChatCompletionOrchestrator streamingOrchestrator,
+        ITenantAccessGate tenantAccess)
     {
+        _tenantAccess = tenantAccess ?? throw new ArgumentNullException(nameof(tenantAccess));
         _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
         _streamingOrchestrator = streamingOrchestrator ?? throw new ArgumentNullException(nameof(streamingOrchestrator));
     }
@@ -102,6 +107,35 @@ public sealed class ChatCompletionsController : ControllerBase
                             Type = "invalid_request_error",
                             Param = "messages",
                             Code = null
+                        }
+                    });
+            }
+
+            // Tenant access: model allowlist + concurrency slot, held until the response completes.
+            using var access = _tenantAccess.TryEnter(
+                User.FindFirst("ForgeGate:TenantId")?.Value,
+                request.Model);
+            if (!access.IsAllowed)
+            {
+                return access.Status == TenantAccessStatus.ModelNotAllowed
+                    ? StatusCode(StatusCodes.Status403Forbidden, new OpenAIErrorResponse
+                    {
+                        Error = new OpenAIError
+                        {
+                            Message = "The requested model is not allowed for this tenant",
+                            Type = "authorization_error",
+                            Param = "model",
+                            Code = "model_not_allowed"
+                        }
+                    })
+                    : StatusCode(StatusCodes.Status429TooManyRequests, new OpenAIErrorResponse
+                    {
+                        Error = new OpenAIError
+                        {
+                            Message = "Too many concurrent requests for this tenant",
+                            Type = "rate_limit_error",
+                            Param = null,
+                            Code = "tenant_concurrency_limited"
                         }
                     });
             }

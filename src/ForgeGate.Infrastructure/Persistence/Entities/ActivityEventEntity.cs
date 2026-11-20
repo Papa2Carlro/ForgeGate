@@ -9,4 +9,6 @@ public sealed class ActivityEventEntity
     public string? ProviderModelId { get; set; }
     public string? CorrelationId { get; set; }
     public bool Success { get; set; }
+    public string? TenantId { get; set; }
+    public string? Detail { get; set; }
 }

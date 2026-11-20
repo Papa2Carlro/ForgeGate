@@ -10,6 +10,15 @@ public sealed record ActivityEvent
     public string? CorrelationId { get; init; }
     public required bool Success { get; init; }
 
+    /// <summary>Authenticated tenant, when the event originates from a tenant request.</summary>
+    public string? TenantId { get; init; }
+
+    /// <summary>
+    /// Short, non-sensitive key=value summary (max 512 chars). Never raw prompts, tool
+    /// arguments, targets or credentials.
+    /// </summary>
+    public string? Detail { get; init; }
+
     public ActivityEvent()
     {
     }
