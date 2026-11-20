@@ -13,13 +13,20 @@
 - Agent Guard domain (capability registry, translator, evaluator): complete
 - ToolCall extraction/streaming foundation: complete
 - **Slice 28 COMPLETED** — Agent Guard integration for tool calls (commit 5090001)
+- **Slice 29 COMPLETED** — Layer 3 evaluation seam (commit 7646358)
+- **Slice 30 COMPLETED** — Structured event emission (commit d495c87)
+- **Slice 31 COMPLETED** — Alert formatter (commits 5abcb70, 3b40758)
+- **Slice 32 COMPLETED** — Degraded supervision audit events (commit 0860ab1)
 
 ## Current Architectural State
 
 - Agent Guard integration: **COMPLETED** (commit 5090001)
 - ToolCallInvocation wired to Agent Guard in both orchestrators
 - Policy decision flow: **IMPLEMENTED** (Allow/Deny/RequireHumanApproval)
-- Structured event logging: PENDING
+- Structured event logging: **IMPLEMENTED** (in-memory emission, no persistence — see Slice 35)
+- Alert formatting: **IMPLEMENTED**
+- Degraded supervision audit events: **IMPLEMENTED**
+- Next unblocked work: none in the Agent Guard chain; Slices 33+ require owner decisions
 
 ## Forward Implementation Roadmap (Slices 30–39)
 
@@ -27,9 +34,9 @@
 
 | Slice | Capability | Depends On | Status | Contract State | Key Output | Blocker (if any) |
 |-------|-----------|------------|--------|---------------|------------|-----------------|
-| 30 | Structured Event Emission | Slice 29 | READY | CLOSED | IAgentGuardEventEmitter, AgentGuardEvent type, NullEmitter, wired into AgentGuardService | — |
-| 31 | Alert Formatter | Slice 30 | READY | CLOSED | AlertFormatter: StructuredEvent→User-visible notification per ADR#9 | — |
-| 32 | Degraded Supervision Audit | Slice 30 | READY | PARTIALLY CLOSED | DegradedAuditEvent types (SemanticPolicyUnavailable, AllowedUnderFailOpen, etc.), recording logic | Event name/schema not fully finalized (per degraded-audit.md) |
+| 30 | Structured Event Emission | Slice 29 | COMPLETED | CLOSED | IAgentGuardEventEmitter, AgentGuardEvent type, NullEmitter, wired into AgentGuardService | — |
+| 31 | Alert Formatter | Slice 30 | COMPLETED | CLOSED | AlertFormatter: StructuredEvent→User-visible notification per ADR#9 | — |
+| 32 | Degraded Supervision Audit | Slice 30 | COMPLETED | PARTIALLY CLOSED | DegradedAuditEvent types (SemanticPolicyUnavailable, AllowedUnderFailOpen, etc.), recording logic | Event name/schema not fully finalized (per degraded-audit.md) |
 | 33 | Correction Loop Framework | Slice 31 | BLOCKED | OPEN | ICorrectionLoop orchestrator stub, bounded retry framework | ① Correction prompt design ② Retry count/budget ③ Eligibility conditions (per backlog.md + deferred-triggers.md) |
 | 34 | Session Context Integration | Slice 32 | BLOCKED | OPEN | Session-aware event enrichment, contextual evidence piping to Layer 3 | ① VS Code Custom Endpoint metadata inspection ② Stable conversation identifier design ③ Fallback fingerprint (per backlog.md) |
 | 35 | Persistence Data Model | Slice 33 | BLOCKED | OPEN | EF Core entities for AgentGuardEvent, migration scripts, projection ownership | ① First durable entities/events schema ② Payload redaction/retention defaults (per backlog.md) |
