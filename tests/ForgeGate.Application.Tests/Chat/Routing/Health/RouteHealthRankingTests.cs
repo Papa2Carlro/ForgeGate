@@ -18,7 +18,7 @@ public class RouteHealthRankingTests
     public async Task UnknownHealth_IsEligible()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("m"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
+        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("client-model"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { route } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
         var result = await resolver.ResolveAsync(new CanonicalChatRequest { RequestedModel = "client-model", Messages = new List<CanonicalChatMessage> { new() { Role = "user", Content = "hi" } } }, CancellationToken.None);
@@ -29,7 +29,7 @@ public class RouteHealthRankingTests
     public async Task Healthy_IsEligible()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("m"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
+        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("client-model"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
         health.SetHealth(route.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { route } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
@@ -41,7 +41,7 @@ public class RouteHealthRankingTests
     public async Task Degraded_IsEligible()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("m"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
+        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("client-model"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
         health.SetHealth(route.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { route } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
@@ -53,7 +53,7 @@ public class RouteHealthRankingTests
     public async Task Unavailable_IsFiltered()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("m"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
+        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("client-model"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
         health.SetHealth(route.ModelRoute.ModelRouteId, RouteHealthStatus.Unavailable);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { route } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
@@ -66,7 +66,7 @@ public class RouteHealthRankingTests
     public async Task AllUnavailable_ReturnsNoEligible()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("m"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
+        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("client-model"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
         health.SetHealth(route.ModelRoute.ModelRouteId, RouteHealthStatus.Unavailable);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { route } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
@@ -79,7 +79,7 @@ public class RouteHealthRankingTests
     public async Task Unavailable_DoesNotCallProvider()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("m"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
+        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("client-model"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
         health.SetHealth(route.ModelRoute.ModelRouteId, RouteHealthStatus.Unavailable);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { route } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
@@ -91,8 +91,8 @@ public class RouteHealthRankingTests
     public async Task DegradedPreferredStillBeatsHealthyAcceptable()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var preferred = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-pref"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var acceptable = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-acc"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Acceptable) };
+        var preferred = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-pref"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var acceptable = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-acc"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Acceptable) };
         health.SetHealth(preferred.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         health.SetHealth(acceptable.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { preferred, acceptable } };
@@ -106,8 +106,8 @@ public class RouteHealthRankingTests
     public async Task StaticIneligibilityPrecedesHealth()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var preferredDisabled = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = false, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-pref"), "provider-model", false, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var acceptableEnabled = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-acc"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Acceptable) };
+        var preferredDisabled = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = false, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-pref"), "provider-model", false, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var acceptableEnabled = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-acc"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Acceptable) };
         health.SetHealth(preferredDisabled.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         health.SetHealth(acceptableEnabled.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { preferredDisabled, acceptableEnabled } };
@@ -121,8 +121,8 @@ public class RouteHealthRankingTests
     public async Task ToolIncompatibilityPrecedesHealth()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var preferredNoTools = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-pref"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var acceptableTools = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-acc"), "provider-model", true, ModelCapability.Tools, DeclaredQualityTier.Acceptable) };
+        var preferredNoTools = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-pref"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var acceptableTools = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-acc"), "provider-model", true, ModelCapability.Tools, DeclaredQualityTier.Acceptable) };
         health.SetHealth(preferredNoTools.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         health.SetHealth(acceptableTools.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { preferredNoTools, acceptableTools } };
@@ -145,7 +145,7 @@ public class RouteHealthRankingTests
     public void HealthUpdate_IsObservable()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("m"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
+        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("client-model"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None) };
         health.SetHealth(route.ModelRoute.ModelRouteId, RouteHealthStatus.Unavailable);
         Assert.Equal(RouteHealthStatus.Unavailable, health.GetHealth(route.ModelRoute.ModelRouteId));
     }
@@ -154,8 +154,8 @@ public class RouteHealthRankingTests
     public async Task AvailableRoute_ExecutesOnce()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var available = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-avail"), "provider-model", true, ModelCapability.None) };
-        var unavailable = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-unavail"), "provider-model", true, ModelCapability.None) };
+        var available = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-avail"), "provider-model", true, ModelCapability.None) };
+        var unavailable = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-unavail"), "provider-model", true, ModelCapability.None) };
         health.SetHealth(unavailable.ModelRoute.ModelRouteId, RouteHealthStatus.Unavailable);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { unavailable, available } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
@@ -168,8 +168,8 @@ public class RouteHealthRankingTests
     public async Task HealthyRoute_OutranksUnknownWithinSameTier()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var healthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var unknown = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-unknown"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var healthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var unknown = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-unknown"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         health.SetHealth(healthy.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         // unknown stays default (Unknown)
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { healthy, unknown } };
@@ -183,8 +183,8 @@ public class RouteHealthRankingTests
     public async Task UnknownRoute_OutranksDegradedWithinSameTier()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var unknown = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-unknown"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var degraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var unknown = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-unknown"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var degraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         // unknown stays default (Unknown)
         health.SetHealth(degraded.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { unknown, degraded } };
@@ -198,8 +198,8 @@ public class RouteHealthRankingTests
     public async Task HealthyRoute_OutranksDegradedWithinSameTier()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var healthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var degraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var healthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var degraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         health.SetHealth(healthy.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         health.SetHealth(degraded.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { healthy, degraded } };
@@ -213,8 +213,8 @@ public class RouteHealthRankingTests
     public async Task QualityTierOutranksHealthDifference()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var preferredDegraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-pref-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var acceptableHealthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-acc-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Acceptable) };
+        var preferredDegraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-pref-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var acceptableHealthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-acc-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Acceptable) };
         health.SetHealth(preferredDegraded.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         health.SetHealth(acceptableHealthy.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { preferredDegraded, acceptableHealthy } };
@@ -229,8 +229,8 @@ public class RouteHealthRankingTests
     public async Task QualityTierOutranksHealthLevel()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var preferredUnknown = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-pref-unknown"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var acceptableHealthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-acc-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Acceptable) };
+        var preferredUnknown = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-pref-unknown"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var acceptableHealthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Acceptable, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-acc-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Acceptable) };
         // preferred stays Unknown, acceptable is Healthy
         health.SetHealth(acceptableHealthy.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { preferredUnknown, acceptableHealthy } };
@@ -245,8 +245,8 @@ public class RouteHealthRankingTests
     public async Task SameTierSameHealthy_PreservesConfigOrder()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         health.SetHealth(a.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         health.SetHealth(b.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { a, b } };
@@ -261,8 +261,8 @@ public class RouteHealthRankingTests
     public async Task SameTierSameUnknown_PreservesConfigOrder()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         // Both stay Unknown (default)
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { a, b } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
@@ -276,8 +276,8 @@ public class RouteHealthRankingTests
     public async Task SameTierSameDegraded_PreservesConfigOrder()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         health.SetHealth(a.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         health.SetHealth(b.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { a, b } };
@@ -292,8 +292,8 @@ public class RouteHealthRankingTests
     public async Task UnavailableStillFilteredBeforeRanking()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var unavailable = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-unavail"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var degraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var unavailable = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-unavail"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var degraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         health.SetHealth(unavailable.ModelRoute.ModelRouteId, RouteHealthStatus.Unavailable);
         health.SetHealth(degraded.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { unavailable, degraded } };
@@ -308,7 +308,7 @@ public class RouteHealthRankingTests
     public async Task UnavailableRoute_ReturnsNoEligible()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("m"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var route = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p"), LogicalModelId.From("client-model"), ModelRouteId.From("r1"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         health.SetHealth(route.ModelRoute.ModelRouteId, RouteHealthStatus.Unavailable);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { route } };
         var resolver = new ConfiguredRouteResolver(Options.Create(config), new RouteOperationalEligibilityEvaluator(new HardRouteEligibilityEvaluator(), health), new RouteHealthRanker(health), new InMemoryRouteCapacityCoordinator());
@@ -321,8 +321,8 @@ public class RouteHealthRankingTests
     public async Task PassiveFailureChangesNextSameTierSelection()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         // Both start Healthy
         health.SetHealth(a.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         health.SetHealth(b.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
@@ -347,8 +347,8 @@ public class RouteHealthRankingTests
     public async Task SuccessRestoresPreferredSameTierRoute()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var a = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-a"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var b = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-b"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         // A starts Degraded, B starts Healthy
         health.SetHealth(a.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         health.SetHealth(b.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
@@ -373,8 +373,8 @@ public class RouteHealthRankingTests
     public async Task ProviderExecutesSelectedHealthyRouteExactlyOnce()
     {
         var health = new InMemoryRouteHealthStateProvider();
-        var degraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
-        var healthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var degraded = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-degraded"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var healthy = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-healthy"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         health.SetHealth(degraded.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         health.SetHealth(healthy.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { degraded, healthy } };
@@ -391,9 +391,9 @@ public class RouteHealthRankingTests
     {
         var health = new InMemoryRouteHealthStateProvider();
         // Preferred route without tools but Healthy
-        var preferredHealthyNoTools = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("m"), ModelRouteId.From("r-pref-healthy-no-tools"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
+        var preferredHealthyNoTools = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p1"), LogicalModelId.From("client-model"), ModelRouteId.From("r-pref-healthy-no-tools"), "provider-model", true, ModelCapability.None, DeclaredQualityTier.Preferred) };
         // Preferred route with tools but Degraded
-        var preferredDegradedWithTools = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("m"), ModelRouteId.From("r-pref-degraded-tools"), "provider-model", true, ModelCapability.Tools, DeclaredQualityTier.Preferred) };
+        var preferredDegradedWithTools = new ConfiguredRoute { RequestedModelAlias = "client-model", Enabled = true, QualityTier = DeclaredQualityTier.Preferred, ModelRoute = ModelRoute.FromIdsWithOptions(ProviderId.From("p2"), LogicalModelId.From("client-model"), ModelRouteId.From("r-pref-degraded-tools"), "provider-model", true, ModelCapability.Tools, DeclaredQualityTier.Preferred) };
         health.SetHealth(preferredHealthyNoTools.ModelRoute.ModelRouteId, RouteHealthStatus.Healthy);
         health.SetHealth(preferredDegradedWithTools.ModelRoute.ModelRouteId, RouteHealthStatus.Degraded);
         var config = new RoutingConfiguration { Routes = new List<ConfiguredRoute> { preferredHealthyNoTools, preferredDegradedWithTools } };
