@@ -153,6 +153,20 @@ public class TenantAccessGateTests
     }
 
     [Fact]
+    public void RateLimitRemaining_CountsDown_AndIsNullWithoutRateLimit()
+    {
+        var time = new ManualTime();
+        var gate = RateGate(new TenantPolicy { RequestsPerMinute = 3 }, time);
+        Assert.Equal(2, gate.TryEnter("t1", "m").RateLimitRemaining);
+        Assert.Equal(1, gate.TryEnter("t1", "m").RateLimitRemaining);
+        Assert.Equal(0, gate.TryEnter("t1", "m").RateLimitRemaining);
+        Assert.Equal(0, gate.TryEnter("t1", "m").RateLimitRemaining); // denied
+
+        var unlimited = RateGate(new TenantPolicy { MaxConcurrentRequests = 5 }, time);
+        Assert.Null(unlimited.TryEnter("t1", "m").RateLimitRemaining);
+    }
+
+    [Fact]
     public void InvalidRequestsPerMinute_FailsFast()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new StaticTenantPolicyProvider(

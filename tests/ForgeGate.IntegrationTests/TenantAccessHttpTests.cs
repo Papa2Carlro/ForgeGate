@@ -126,10 +126,13 @@ public class TenantAccessHttpTests : IClassFixture<AuthenticatedForgeGateFactory
 
         using var first = await client.PostAsync("/v1/chat/completions", Chat("gpt-4"));
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal("0", first.Headers.GetValues("X-RateLimit-Remaining").Single());
+        Assert.False(string.IsNullOrWhiteSpace(first.Headers.GetValues("X-Request-Id").Single()));
 
         using var second = await client.PostAsync("/v1/chat/completions", Chat("gpt-4"));
         Assert.Equal((HttpStatusCode)429, second.StatusCode);
         Assert.Equal("tenant_rate_limited", await Code(second));
+        Assert.Equal("0", second.Headers.GetValues("X-RateLimit-Remaining").Single());
         var retryAfter = int.Parse(second.Headers.GetValues("Retry-After").Single());
         Assert.InRange(retryAfter, 1, 60);
     }

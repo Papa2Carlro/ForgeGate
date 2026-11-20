@@ -115,6 +115,12 @@ public sealed class ChatCompletionsController : ControllerBase
             using var access = _tenantAccess.TryEnter(
                 User.FindFirst("ForgeGate:TenantId")?.Value,
                 request.Model);
+            if (access.RateLimitRemaining is int remaining)
+            {
+                Response.Headers["X-RateLimit-Remaining"] =
+                    remaining.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+
             if (!access.IsAllowed)
             {
                 if (access.RetryAfter is TimeSpan retryAfter)

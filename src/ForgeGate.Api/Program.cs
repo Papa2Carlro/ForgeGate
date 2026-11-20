@@ -161,6 +161,17 @@ if (app.Configuration.GetValue<bool>("Diagnostics:LogRequestMetadata"))
     app.UseMiddleware<ForgeGate.Api.Diagnostics.RequestMetadataDiagnosticsMiddleware>();
 }
 
+// Echo the correlation id (also stored on activity events) so clients can quote it in reports.
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers["X-Request-Id"] = context.TraceIdentifier;
+        return Task.CompletedTask;
+    });
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 

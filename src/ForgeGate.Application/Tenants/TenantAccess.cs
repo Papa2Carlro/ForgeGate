@@ -58,12 +58,17 @@ public sealed class TenantAccessResult : IDisposable
 {
     private Action? _release;
 
-    private TenantAccessResult(TenantAccessStatus status, Action? release, TimeSpan? retryAfter = null)
+    private TenantAccessResult(
+        TenantAccessStatus status, Action? release, TimeSpan? retryAfter = null, int? rateRemaining = null)
     {
         Status = status;
         _release = release;
         RetryAfter = retryAfter;
+        RateLimitRemaining = rateRemaining;
     }
+
+    /// <summary>Requests left in the current rate window after this one. Null when no rate limit applies.</summary>
+    public int? RateLimitRemaining { get; }
 
     /// <summary>When a rate-limited caller may retry. Null when unknown or not applicable.</summary>
     public TimeSpan? RetryAfter { get; }
@@ -71,8 +76,10 @@ public sealed class TenantAccessResult : IDisposable
     public TenantAccessStatus Status { get; }
     public bool IsAllowed => Status == TenantAccessStatus.Allowed;
 
-    public static TenantAccessResult Allowed(Action? release = null) => new(TenantAccessStatus.Allowed, release);
-    public static TenantAccessResult Denied(TenantAccessStatus status, TimeSpan? retryAfter = null) => new(status, null, retryAfter);
+    public static TenantAccessResult Allowed(Action? release = null, int? rateRemaining = null)
+        => new(TenantAccessStatus.Allowed, release, null, rateRemaining);
+    public static TenantAccessResult Denied(TenantAccessStatus status, TimeSpan? retryAfter = null, int? rateRemaining = null)
+        => new(status, null, retryAfter, rateRemaining);
 
     /// <summary>Releases the concurrency slot (idempotent).</summary>
     public void Dispose() => Interlocked.Exchange(ref _release, null)?.Invoke();
@@ -115,6 +122,7 @@ public sealed class InMemoryTenantAccessGate : ITenantAccessGate
         if (policy.MaxConcurrentRequests == null && policy.RequestsPerMinute == null)
             return TenantAccessResult.Allowed();
 
+        int? rateRemaining = null;
         lock (_lock)
         {
             // Both checks pass before either counter changes: a denial never consumes budget.
@@ -135,8 +143,9 @@ public sealed class InMemoryTenantAccessGate : ITenantAccessGate
                     starts.Dequeue();
                 if (starts.Count >= rpm)
                     return TenantAccessResult.Denied(
-                        TenantAccessStatus.RateLimited, starts.Peek() + RateWindow - now);
+                        TenantAccessStatus.RateLimited, starts.Peek() + RateWindow - now, rateRemaining: 0);
                 starts.Enqueue(now);
+                rateRemaining = rpm - starts.Count;
             }
 
             if (policy.MaxConcurrentRequests != null)
@@ -146,9 +155,9 @@ public sealed class InMemoryTenantAccessGate : ITenantAccessGate
         }
 
         if (policy.MaxConcurrentRequests == null)
-            return TenantAccessResult.Allowed();
+            return TenantAccessResult.Allowed(rateRemaining: rateRemaining);
 
-        return TenantAccessResult.Allowed(() =>
+        return TenantAccessResult.Allowed(rateRemaining: rateRemaining, release: () =>
         {
             lock (_lock)
             {
