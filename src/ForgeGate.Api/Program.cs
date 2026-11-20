@@ -84,6 +84,11 @@ builder.Services.AddScoped<IPolicyEvaluator, BasicPolicyEvaluator>();
 builder.Services.AddScoped<ILayer3Evaluator, BasicLayer3Evaluator>();
 builder.Services.AddScoped<IAgentGuard, AgentGuardService>();
 
+// Correction loop budget (opt-in). 0 or missing = disabled; negative values fail at startup.
+// Recommended range: 1-5 (see Docs/decisions/correction-loop-framework.md).
+builder.Services.AddSingleton(new ForgeGate.Application.Chat.Correction.CorrectionBudget(
+    builder.Configuration.GetValue<int?>("AgentGuard:CorrectionBudget") ?? 0));
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

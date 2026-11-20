@@ -27,8 +27,9 @@
 - Alert formatting: **IMPLEMENTED**
 - Degraded supervision audit events: **IMPLEMENTED**
 - Correction loop: budget decided (1/3/5, 0 = disabled); wired into non-streaming `ChatCompletionOrchestrator` as opt-in (default budget = disabled; same route, feedback as extra `user` message, full re-evaluation per round)
-- Correction loop NOT wired into `StreamingChatCompletionOrchestrator` (post-commit boundary — needs owner decision) and not yet configurable via DI/appsettings
-- Next work: DI/config for the budget, streaming decision, then Slices 34+ (require owner decisions)
+- Correction loop NOT wired into `StreamingChatCompletionOrchestrator` (post-commit boundary — needs owner decision)
+- Budget is configured via `AgentGuard:CorrectionBudget` in appsettings (default 0 = disabled; negative fails at startup)
+- Next work: streaming decision, then Slices 34+ (require owner decisions)
 
 ## Forward Implementation Roadmap (Slices 30–39)
 
