@@ -26,8 +26,9 @@
 - Structured event logging: **IMPLEMENTED** (in-memory emission, no persistence — see Slice 35)
 - Alert formatting: **IMPLEMENTED**
 - Degraded supervision audit events: **IMPLEMENTED**
-- Correction loop: budget decided (1/3/5, 0 = disabled); decision logic implemented; orchestrator wiring pending
-- Next work: wire the tracker into the orchestrators, then Slices 34+ (require owner decisions)
+- Correction loop: budget decided (1/3/5, 0 = disabled); wired into non-streaming `ChatCompletionOrchestrator` as opt-in (default budget = disabled; same route, feedback as extra `user` message, full re-evaluation per round)
+- Correction loop NOT wired into `StreamingChatCompletionOrchestrator` (post-commit boundary — needs owner decision) and not yet configurable via DI/appsettings
+- Next work: DI/config for the budget, streaming decision, then Slices 34+ (require owner decisions)
 
 ## Forward Implementation Roadmap (Slices 30–39)
 
