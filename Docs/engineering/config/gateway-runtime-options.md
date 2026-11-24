@@ -20,7 +20,18 @@ First tenant/key: **`Docs/engineering/first-run.md`** (`ForgeGate.Cli bootstrap`
 
 ## Catalog → logical model mapping
 
-`Catalog:LogicalModelMap` = `{ "<providerId>": { "<native model id>": "<logical model id>" } }`. Explicit only: unmapped models keep no logical id and are not routable. Applied by `ProviderCatalogIngestionService`, which is not scheduled yet (no outbound catalog calls are made by the host).
+`Catalog:LogicalModelMap` = `{ "<providerId>": { "<native model id>": "<logical model id>" } }`. Explicit only: unmapped models keep no logical id and are not routable.
+
+Optional background discovery (outbound HTTP to the provider catalog):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Catalog:IngestionEnabled` | `false` | When `true` (and DB configured), run periodic ingestion |
+| `Catalog:IngestionRunOnStartup` | `true` | First ingest pass when the host starts |
+| `Catalog:IngestionIntervalHours` | `24` | Repeat interval, > 0 |
+| `Catalog:IngestionProviders` | `["xkiro"]` | Provider ids to ingest (today only `xkiro` is implemented) |
+
+Requires `XKiro:ApiKey` for xKiro calls. Routing still uses `Routing:Routes`; ingestion updates `provider_models` and applies `LogicalModelMap`.
 
 ## Tenant policy
 

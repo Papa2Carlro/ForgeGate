@@ -67,6 +67,25 @@ if (databaseConfigured)
         ForgeGate.Api.Hosting.HttpChatActivityRecorder>();
     builder.Services.AddScoped<ForgeGate.Application.Bootstrap.IAdminTenantKeys,
         ForgeGate.Infrastructure.Bootstrap.AdminTenantKeys>();
+
+    builder.Services.AddHttpClient<XKiroProviderCatalog>();
+    builder.Services.AddScoped<IProviderCatalog, XKiroProviderCatalog>();
+    builder.Services.AddScoped<IProviderModelStore, ForgeGate.Infrastructure.Persistence.Stores.ProviderModelStore>();
+    builder.Services.AddScoped<IProviderCatalogIngestionService, ProviderCatalogIngestionService>();
+
+    if (builder.Configuration.GetValue("Catalog:IngestionEnabled", false))
+    {
+        var providers = builder.Configuration.GetSection("Catalog:IngestionProviders").Get<string[]>()
+            ?? new[] { "xkiro" };
+        var ingestHours = builder.Configuration.GetValue("Catalog:IngestionIntervalHours", 24.0);
+        var runOnStartup = builder.Configuration.GetValue("Catalog:IngestionRunOnStartup", true);
+        builder.Services.AddHostedService(sp => new ForgeGate.Api.Hosting.CatalogIngestionHostedService(
+            sp.GetRequiredService<IServiceScopeFactory>(),
+            sp.GetRequiredService<ILogger<ForgeGate.Api.Hosting.CatalogIngestionHostedService>>(),
+            providers,
+            TimeSpan.FromHours(ingestHours),
+            runOnStartup));
+    }
 }
 
 if (databaseConfigured && builder.Configuration.GetValue("Retention:ActivityCleanupEnabled", true))
