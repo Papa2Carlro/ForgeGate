@@ -1,0 +1,12 @@
+**/.git
+**/.cursor
+**/.claude
+**/.dochub
+**/bin
+**/obj
+**/node_modules
+**/.env
+tests/
+web/
+*.md
+!README.md

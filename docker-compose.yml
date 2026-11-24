@@ -17,5 +17,46 @@ services:
       timeout: 3s
       retries: 5
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    container_name: forgegate-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${FORGEGATE_API_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__ForgeGate: Host=postgres;Port=5432;Database=${POSTGRES_DB:-forgegate};Username=${POSTGRES_USER:-forgegate};Password=${POSTGRES_PASSWORD:-forgegate_dev}
+      Database__AutoMigrate: ${DATABASE_AUTO_MIGRATE:-true}
+      OpenAI__ApiKey: ${OpenAI__ApiKey:-}
+      OpenAI__Endpoint: ${OpenAI__Endpoint:-}
+      XKiro__ApiKey: ${XKiro__ApiKey:-}
+      XKiro__Endpoint: ${XKiro__Endpoint:-}
+      Admin__ApiKeyDigest: ${Admin__ApiKeyDigest:-}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  cli:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: cli
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__ForgeGate: Host=postgres;Port=5432;Database=${POSTGRES_DB:-forgegate};Username=${POSTGRES_USER:-forgegate};Password=${POSTGRES_PASSWORD:-forgegate_dev}
+    entrypoint: ["dotnet", "ForgeGate.Cli.dll"]
+
 volumes:
   forgegate-pgdata:

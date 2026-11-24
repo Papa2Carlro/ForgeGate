@@ -54,10 +54,18 @@ dotnet build
 dotnet test --filter "FullyQualifiedName!~Infrastructure.Tests"
 ```
 
-### Database, bootstrap, API
+### Docker (API + Postgres)
 
 ```bash
-docker compose up -d
+cp .env.example .env   # provider + admin secrets
+docker compose up -d --build
+docker compose --profile tools run --rm cli bootstrap
+```
+
+### Host API + Docker Postgres
+
+```bash
+docker compose up -d postgres
 export FORGEGATE_DATABASE_URL='Host=localhost;Port=5432;Database=forgegate;Username=forgegate;Password=forgegate_dev'
 dotnet run --project src/ForgeGate.Cli -- migrate
 dotnet run --project src/ForgeGate.Cli -- bootstrap

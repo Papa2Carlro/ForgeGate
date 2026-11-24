@@ -9,10 +9,22 @@ Minimal path from zero to a working OpenAI-compatible gateway with tenant API ke
 
 ## 2. Database
 
+### Option A — Docker Compose (API + Postgres)
+
 ```bash
-cp .env.example .env   # add provider keys when ready
-docker compose up -d
-export $(grep -v '^#' .env | xargs)   # or set FORGEGATE_DATABASE_URL manually
+cp .env.example .env   # add OpenAI__ApiKey / XKiro__ApiKey / Admin__ApiKeyDigest as needed
+docker compose up -d --build
+docker compose --profile tools run --rm cli bootstrap --tenant default --email owner@local
+```
+
+API: `http://localhost:8080` (override with `FORGEGATE_API_PORT`). Migrations apply on startup when `DATABASE_AUTO_MIGRATE=true` (default in compose).
+
+### Option B — Postgres only, API on the host
+
+```bash
+cp .env.example .env
+docker compose up -d postgres
+export FORGEGATE_DATABASE_URL='Host=localhost;Port=5432;Database=forgegate;Username=forgegate;Password=forgegate_dev'
 ```
 
 ## 3. Schema + first tenant key
@@ -74,6 +86,7 @@ curl -sS -H "Authorization: Bearer $FG_KEY" -H 'Content-Type: application/json' 
 
 ## Known gaps (not blocking first chat)
 
+- **Compose** does not run bootstrap automatically — run `cli bootstrap` once after the first `up`.
 - **Admin UI** (`web/ForgeGate.Admin`) is not wired to the API yet.
 - **Catalog ingestion** (xKiro discovery) is not scheduled; use static `Routing` + `Catalog:LogicalModelMap`.
 - **Tenant limits** are in-process only (single instance).
