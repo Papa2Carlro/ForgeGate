@@ -54,6 +54,8 @@ if (!databaseConfigured)
 {
     builder.Services.AddSingleton<ForgeGate.Application.Tenants.IActivityUsageReader,
         ForgeGate.Application.Tenants.EmptyActivityUsageReader>();
+    builder.Services.AddScoped<ForgeGate.Application.Bootstrap.IAdminTenantKeys,
+        ForgeGate.Application.Bootstrap.UnavailableAdminTenantKeys>();
 }
 
 if (databaseConfigured)
@@ -63,6 +65,8 @@ if (databaseConfigured)
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ForgeGate.Application.Chat.Activity.IChatActivityRecorder,
         ForgeGate.Api.Hosting.HttpChatActivityRecorder>();
+    builder.Services.AddScoped<ForgeGate.Application.Bootstrap.IAdminTenantKeys,
+        ForgeGate.Infrastructure.Bootstrap.AdminTenantKeys>();
 }
 
 if (databaseConfigured && builder.Configuration.GetValue("Retention:ActivityCleanupEnabled", true))
@@ -189,6 +193,14 @@ builder.Services.AddSingleton(new ForgeGate.Application.Chat.Correction.Correcti
     builder.Configuration.GetValue<int?>("AgentGuard:CorrectionBudget") ?? 0));
 
 var app = builder.Build();
+
+// Dev convenience only — never enable by default in production.
+if (databaseConfigured && app.Configuration.GetValue("Database:AutoMigrate", false))
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<ForgeGate.Infrastructure.Persistence.ForgeGateDbContext>()
+        .Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

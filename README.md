@@ -6,7 +6,7 @@ ForgeGate sits between your applications and LLM providers, providing a unified 
 
 ## Current Status
 
-🚧 **Early development** — repository scaffolding and foundation only. No gateway features are implemented yet.
+Gateway core is usable locally: OpenAI-compatible `/v1/chat/completions`, API key auth, routing/failover, Agent Guard on tool calls, tenant limits, `/v1/models`, `/v1/usage`, and admin policy API. See **[First run](Docs/engineering/first-run.md)** for setup.
 
 ## Intended Architecture
 
@@ -51,14 +51,20 @@ docker compose up -d
 
 ```bash
 dotnet build
-dotnet test
+dotnet test --filter "FullyQualifiedName!~Infrastructure.Tests"
 ```
 
-### Run the API
+### Database, bootstrap, API
 
 ```bash
-dotnet run --project src/ForgeGate.Api
+docker compose up -d
+export FORGEGATE_DATABASE_URL='Host=localhost;Port=5432;Database=forgegate;Username=forgegate;Password=forgegate_dev'
+dotnet run --project src/ForgeGate.Cli -- migrate
+dotnet run --project src/ForgeGate.Cli -- bootstrap
+dotnet run --project src/ForgeGate.Api --no-launch-profile
 ```
+
+Full steps (provider keys, curl smoke): **[Docs/engineering/first-run.md](Docs/engineering/first-run.md)**.
 
 ### Admin UI
 

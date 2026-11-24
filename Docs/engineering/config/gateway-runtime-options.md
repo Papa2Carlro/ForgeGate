@@ -4,7 +4,13 @@ Opt-in runtime settings of the API host. Every setting is configuration (`appset
 
 ## Database
 
-`ConnectionStrings:ForgeGate` or env `FORGEGATE_DATABASE_URL`. Without a database: no activity events are stored, `/v1/usage` returns zeros, admin policy endpoints return 503, activity cleanup is not started.
+`ConnectionStrings:ForgeGate` or env `FORGEGATE_DATABASE_URL`. Without a database: no activity events are stored, `/v1/usage` returns zeros, admin policy endpoints return 503, activity cleanup is not started, **tenant API key auth does not work** (keys live in Postgres).
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Database:AutoMigrate` | `false` | Apply EF migrations on API startup (dev convenience only). Prefer `dotnet run --project src/ForgeGate.Cli -- migrate`. |
+
+First tenant/key: **`Docs/engineering/first-run.md`** (`ForgeGate.Cli bootstrap`).
 
 ## Correction loop (Agent Guard)
 
@@ -45,6 +51,10 @@ Endpoints (`Authorization: Bearer <admin key>`; tenant API keys do not work here
 - `GET /admin/v1/tenants/{id}/policy` (effective policy; `stored` tells whether it comes from the database)
 - `PUT /admin/v1/tenants/{id}/policy` body `{"allowed_models":[...]|null,"max_concurrent_requests":n|null,"requests_per_minute":n|null}`
 - `DELETE /admin/v1/tenants/{id}/policy` (back to configuration)
+
+- `GET /admin/v1/tenants/{id}/keys` — metadata (no digests)
+- `POST /admin/v1/tenants/{id}/keys` body `{"name":"..."}` → `201` with `api_key` **once** (tenant must have an Owner from bootstrap)
+- `DELETE /admin/v1/tenants/{id}/keys/{keyId}` — revoke
 
 A stored policy replaces the configuration policy of that tenant as a whole (no member-wise merge). The tenant id is not checked for existence.
 
