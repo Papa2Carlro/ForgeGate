@@ -13,12 +13,26 @@ using ForgeGate.Domain.AgentGuard;
 using ForgeGate.Infrastructure.Providers;
 using ForgeGate.Infrastructure.Providers.OpenAICompatible;
 using ForgeGate.Infrastructure.Providers.XKiro;
+using ForgeGate.Application.Observability;
 using ForgeGate.Infrastructure.Routing;
 using Microsoft.Extensions.Configuration;
+using OpenTelemetry.Metrics;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var metricsEnabled = builder.Configuration.GetValue("Observability:MetricsEnabled", false);
+if (metricsEnabled)
+{
+    builder.Services.AddOpenTelemetry()
+        .WithMetrics(m =>
+        {
+            m.AddAspNetCoreInstrumentation();
+            m.AddMeter(ForgeGateMetrics.MeterName);
+            m.AddPrometheusExporter();
+        });
+}
 
 // Add services
 builder.Services.AddControllers();
@@ -245,12 +259,18 @@ app.Use(async (context, next) =>
     await next();
 });
 
+if (app.Configuration.GetValue("Observability:MetricsEnabled", false))
+    app.UseMiddleware<ForgeGate.Api.Hosting.ChatMetricsMiddleware>();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 // Map controllers
 app.MapControllers();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
+
+if (app.Configuration.GetValue("Observability:MetricsEnabled", false))
+    app.MapPrometheusScrapingEndpoint();
 
 app.Run();
 

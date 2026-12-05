@@ -83,6 +83,14 @@ A stored policy replaces the configuration policy of that tenant as a whole (no 
 
 Events: `ChatProviderAttempt`, `AgentGuardDecision` (+ `CatalogDiscovery`). `detail` is a short non-sensitive `key=value` summary; never prompts, tool arguments, targets or credentials. `ActivityType` is persisted as int: never reorder or reuse values.
 
+## Observability
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Observability:MetricsEnabled` | `false` | Expose Prometheus scrape at `GET /metrics` (no auth; bind internally in production) |
+
+When enabled: ASP.NET Core HTTP metrics plus `forgegate.provider.attempts` and `forgegate.chat.completions` counters.
+
 ## Diagnostics
 
 `Diagnostics:LogRequestMetadata=true` logs POST `/v1` header names/values (credentials redacted) and body shape (counts/lengths only). For Session Resolver research (Slice 34); keep off otherwise.

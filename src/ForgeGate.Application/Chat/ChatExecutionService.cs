@@ -1,4 +1,5 @@
 using ForgeGate.Application.Chat.Activity;
+using ForgeGate.Application.Observability;
 using ForgeGate.Application.Chat.Providers;
 using ForgeGate.Application.Chat.Routing.Health;
 using ForgeGate.Application.Chat.Routing.Capacity;
@@ -88,6 +89,9 @@ public sealed class ChatExecutionService
             await _activity.RecordAsync(
                 ChatActivityFactory.ProviderAttempt(route, outcome.IsSuccess, outcome.FailureValue),
                 cancellationToken);
+            ForgeGateMetrics.ProviderAttempts.Add(1,
+                new KeyValuePair<string, object?>("success", outcome.IsSuccess),
+                new KeyValuePair<string, object?>("streaming", false));
 
             // Passive health feedback: observe outcome without altering it
             if (outcome.IsSuccess)
@@ -168,6 +172,9 @@ public sealed class ChatExecutionService
             await _activity.RecordAsync(
                 ChatActivityFactory.ProviderAttempt(route, executionOutcome.IsSuccess, executionOutcome.FailureValue),
                 cancellationToken);
+            ForgeGateMetrics.ProviderAttempts.Add(1,
+                new KeyValuePair<string, object?>("success", executionOutcome.IsSuccess),
+                new KeyValuePair<string, object?>("streaming", true));
 
             if (executionOutcome.IsSuccess)
             {

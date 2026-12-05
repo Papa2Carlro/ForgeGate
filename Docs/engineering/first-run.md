@@ -87,7 +87,7 @@ curl -sS -H "Authorization: Bearer $FG_KEY" -H 'Content-Type: application/json' 
 ## Known gaps (not blocking first chat)
 
 - **Compose** does not run bootstrap automatically — run `cli bootstrap` once after the first `up`.
-- **Admin UI** (`web/ForgeGate.Admin`) is not wired to the API yet.
+- **Admin UI** — `cd web/ForgeGate.Admin && npm run dev` (see that folder’s README); needs `Admin__ApiKeyDigest`.
 - **Catalog ingestion** is opt-in (`Catalog:IngestionEnabled=true`, needs DB + `XKiro:ApiKey`); static `Routing` remains the source of routable models unless you map ingested models.
 - **Tenant limits** are in-process only (single instance).
 - **Extra API keys** — CLI `bootstrap --key-name …` or admin `POST /admin/v1/tenants/{id}/keys` (needs `Admin__ApiKeyDigest`).

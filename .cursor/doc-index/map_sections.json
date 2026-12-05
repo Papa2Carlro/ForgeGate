@@ -1,39 +1,30 @@
 {
-  "0": {
-    "ref": "0",
-    "path": "frontend-code-style.md",
-    "title": "0. Поточний стан сайту (базовий)",
-    "start_line": 13,
-    "end_line": 25,
-    "char_count": 687,
-    "text": "## 0. Поточний стан сайту (базовий)\n\n| Зараз | Ціль (цей документ) |\n| ----- | ------------------- |\n| Глобальний `src/index.css` + utility-ish class names у JSX | SCSS modules + BEM + `classnames/bind` для **нового** UI |\n| Плоскі файли `src/components/*.tsx` | Одна папка = один компонент + `index.ts` + `*.module.scss` |\n| Page UI у `useState` | View UI → ADR 0001 factory + Provider; i18n / router лишаються |\n| Немає Prettier / classnames / sass / zustand | Додати при першому міграційному PR (чекліст §9) |\n\n**Правило інтеграції:** новий або суттєво розбитий UI пишемо вже під цей канон. Старий `index.css` не переписуємо «за компанію» — лише коли чіпаємо той самий компонент.\n\n---"
-  },
   "1": {
     "ref": "1",
-    "path": "frontend-code-style.md",
-    "title": "1. Prettier",
-    "start_line": 26,
-    "end_line": 44,
-    "char_count": 680,
-    "text": "## 1. Prettier\n\n| Option            | Value                    |\n| ----------------- | ------------------------ |\n| `semi`            | `true`                   |\n| `tabWidth`        | `2`                      |\n| `useTabs`         | `false`                  |\n| `singleQuote`     | `false` (подвійні лапки) |\n| `trailingComma`   | `\"es5\"`                  |\n| `printWidth`      | `120`                    |\n| `bracketSpacing`  | `true`                   |\n| `bracketSameLine` | `false`                  |\n| `arrowParens`     | `\"always\"`               |\n| `endOfLine`       | `\"lf\"`                   |\n\nКонфіг: `prettier.config.cjs` — ті самі правила, що Doc Hub / Finance.\n\n---"
+    "path": "decisions/correction-loop-framework.md",
+    "title": "1. Canonical Evidence",
+    "start_line": 279,
+    "end_line": 291,
+    "char_count": 1289,
+    "text": "### 1. Canonical Evidence\n\n| Source | Statement | Relevance |\n|--------|-----------|-----------|\n| `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate corrective feedback → same model replans\" | Defines the flow: ForgeGate (orchestration) produces corrective feedback |\n| `Docs/decisions/agent-guard-capability-translation.md` §7 | \"The denial reason is actionable feedback the model can incorporate\" | Requires denial reason in feedback; implies model generates correction itself |\n| `Docs/decisions/policy-outcome-replan-boundary.md` | \"Actionable feedback contract is deferred (no structured 'DenialReason' field exists in current `ProviderFailure`)\" | Explicitly defers the feedback contract |\n| `Docs/decisions/policy-outcome-replan-boundary.md` | \"Correction loop is ORCHESTRATION concern, not policy concern\" | Ownership: orchestration, not Agent Guard |\n| `src/ForgeGate.Domain/AgentGuard/PolicyDecision.cs` | `PolicyDecision` has exactly 3 values: `Allow`, `Deny`, `RequireHumanApproval` | No new decision values permitted |\n| `src/ForgeGate.Domain/AgentGuard/AgentGuardResult.cs` | `Reason` field carries the denial reason; `Capability`, `Target`, `Metadata`, `Layer3Result` carry evaluation context | Available data for feedback construction |\n\n---"
   },
   "2": {
     "ref": "2",
-    "path": "frontend-code-style.md",
-    "title": "2. Структура компонента",
-    "start_line": 45,
-    "end_line": 72,
-    "char_count": 468,
-    "text": "## 2. Структура компонента\n\n```text\ncomponents/\n  ui/\n    Card/\n      Card.tsx\n      Card.module.scss\n      index.ts\n  SocialLinks/\n    SocialLinks.tsx\n    SocialLinks.module.scss\n    index.ts\npages/\n  benchmark/\n    BenchmarkPage.tsx          # або pages/BenchmarkPage.tsx + colocated store\n    benchmarkUiStore.ts        # ADR 0001\n    BenchmarkStoreContext.tsx\n```\n\nІмпорт ззовні — через barrel:\n\n```ts\nimport { SocialLinks } from \"components/SocialLinks\";\n```\n\n---"
+    "path": "decisions/correction-loop-framework.md",
+    "title": "2. Correction Feedback Boundary",
+    "start_line": 292,
+    "end_line": 309,
+    "char_count": 907,
+    "text": "### 2. Correction Feedback Boundary\n\n**Verdict: CANONICAL**\n\nThe boundary is:\n```\nPolicy / Agent Guard → AgentGuardResult (Decision + Reason + context) → Orchestration → correction feedback → model\n```\n\n**Evidence:**\n- `correction-loop.md`: \"ForgeGate corrective feedback\" — ForgeGate (orchestration layer) produces feedback, not Agent Guard.\n- `policy-outcome-replan-boundary.md`: \"Correction loop is ORCHESTRATION concern, not policy concern.\"\n- `agent-guard-capability-translation.md` §7: \"Model correction ... is a secondary mechanism, used only when ... the denial reason is actionable feedback the model can incorporate.\"\n\n**Implication:** Agent Guard produces `AgentGuardResult` with `Decision`, `Reason`, `Capability`, `Target`, `Metadata`, `Layer3Result`. Orchestration consumes this result and constructs the correction feedback. No new PolicyDecision values, no new Agent Guard domain types.\n\n---"
   },
   "3": {
     "ref": "3",
-    "path": "frontend-code-style.md",
-    "title": "3. TypeScript / React",
-    "start_line": 73,
-    "end_line": 81,
-    "char_count": 264,
-    "text": "## 3. TypeScript / React\n\n- Функціональні компоненти; `FC<Props>` або явний return.\n- Named export: `export { SocialLinks };`\n- `classnames` + bind (§5).\n- View UI state — [ADR 0001](ADR/0001-view-scoped-zustand-hybrid.md), не новий singleton у `src/stores/`.\n\n---"
+    "path": "decisions/correction-loop-framework.md",
+    "title": "3. Feedback Data Matrix",
+    "start_line": 310,
+    "end_line": 326,
+    "char_count": 1804,
+    "text": "### 3. Feedback Data Matrix\n\n| Data Field | Source in AgentGuardResult | Classification | Rationale |\n|------------|---------------------------|----------------|-----------|\n| Original/raw action | `Observation.Source.RawAction` | **OWNER-DEFINED** | No canonical document explicitly requires raw action in feedback. Useful for context but orchestration decides what to include. |\n| Normalized capability | `Capability` (`ActionIntentKind`) | **CANONICAL** | `agent-guard-capability-translation.md` §7: \"the resulting capability was policy-denied\" — capability is the denial subject. |\n| Target | `Target` | **OWNER-DEFINED** | No canonical document explicitly requires target in feedback. Useful for replanning context but not canonically mandated. |\n| Policy decision | `Decision` (`Deny`) | **CANONICAL** | Model must know the action was denied — implicit in \"policy denial → ForgeGate corrective feedback\". |\n| Denial reason | `Reason` | **CANONICAL** | `agent-guard-capability-translation.md` §7: \"The denial reason is actionable feedback the model can incorporate\" — explicitly required. |\n| Layer 3 finding | `Layer3Result` | **ALLOWED BUT OWNER DECISION** | Not canonically required for correction; orchestration may include it if useful. |\n| Policy metadata | `Metadata` | **ALLOWED BUT OWNER DECISION** | May provide context; not canonically required. |\n| Suggested correction | — | **NOT JUSTIFIED** | Principle that model generates correction itself is implied by §7 (\"model can incorporate\"), but explicit \"no suggested fix\" constraint is OWNER-DEFINED. |\n| Arbitrary NL instructions | — | **NOT JUSTIFIED** | Would turn Policy into a planner; violates separation of concerns. |\n| Internal implementation details | — | **NOT JUSTIFIED** | Violates boundary; not needed for replanning. |\n\n---"
   },
   "4": {
     "ref": "4",
@@ -46,39 +37,39 @@
   },
   "5": {
     "ref": "5",
-    "path": "frontend-code-style.md",
-    "title": "5. classnames / bind",
-    "start_line": 128,
-    "end_line": 143,
-    "char_count": 281,
-    "text": "## 5. classnames / bind\n\n```tsx\nimport classNames from \"classnames/bind\";\nimport scss from \"./SocialLinks.module.scss\";\n\nconst cn = classNames.bind(scss);\n\ncn(\"SocialLinks\", variant, className);\ncn(\"SocialLinks__list\");\n```\n\nКлючі — **рядки як у SCSS**, не `scss.SocialLinks`.\n\n---"
+    "path": "decisions/correction-loop-framework.md",
+    "title": "5. Owner-Decided Contract — Slice 33-B (V0.1)",
+    "start_line": 713,
+    "end_line": 735,
+    "char_count": 1836,
+    "text": "### 5. Owner-Decided Contract — Slice 33-B (V0.1)\n\n> **OWNER-DECIDED CONTRACT — SLICE 33-B (V0.1)**\n>\n> **Required fields:** `decision` (Deny), `reason`, `capability`.\n> **Optional fields:** `rawAction`, `target` (included when useful for context).\n> **Excluded from base contract:** `layer3Result`, `generic metadata`, `suggestedFix`, `arbitrary policy instructions`, `internal implementation details`.\n> **Contract representation:** Deferred — concrete DTO/implementation is an implementation detail for a later slice.\n> **Pipeline:** Full Agent Guard pipeline re-entry for every corrected candidate. No stage shortcutting.\n> **Ownership:** Orchestration constructs feedback from `AgentGuardResult`; Agent Guard does not produce correction feedback.\n> **Integrity:** No policy bypass, no new `PolicyDecision` values, bounded loop (per Slice 33-A), independent re-evaluation per round, model generates correction (not Policy), ForgeGate provides denial facts (not fabricated alternatives).\n> **Scope:** Model may change tool arguments, tool selection, intent scope. `ActionIntent` kind structural changes, authorization context changes, and policy constraint changes remain deferred per `backlog.md` and this decision.\n> **Deferred:** D8 (actionable denial criteria), D11 (concrete DTO representation), `ActionIntent` schema (per `backlog.md`)\n\n**DECIDED FOR V0.1.**\n\nThe 33-B contract is fully owner-decided except for:\n- D8 (actionable denial criteria) — deferred pending empirical input.\n- D11 (concrete DTO representation) — deferred to implementation slice.\n- `ActionIntent` kind structural changes — deferred per `backlog.md`.\n- Authorization context changes — deferred pending security analysis.\n\nThe conceptual contract is established and ready for implementation in a future slice (pending Slice 33-A numeric budget decision)."
   },
   "6": {
     "ref": "6",
-    "path": "frontend-code-style.md",
-    "title": "6. Імпорти",
-    "start_line": 144,
-    "end_line": 160,
-    "char_count": 434,
-    "text": "## 6. Імпорти\n\n1. React / пакети  \n2. Абсолютні аліаси (`components/…`, `styles/…`, `pages/…`, `lib/…`, `i18n/…`)  \n3. Відносні  \n4. `*.module.scss`\n\n| Alias          | Path               |\n| -------------- | ------------------ |\n| `components/*` | `src/components/*` |\n| `styles/*`     | `src/styles/*`     |\n| `pages/*`      | `src/pages/*`      |\n| `lib/*`        | `src/lib/*`        |\n| `i18n/*`       | `src/i18n/*`       |\n\n---"
+    "path": "decisions/correction-loop-framework.md",
+    "title": "6. Contract Shape",
+    "start_line": 369,
+    "end_line": 386,
+    "char_count": 747,
+    "text": "### 6. Contract Shape\n\n**Verdict: DEFERRED**\n\n**Canonical evidence:**\n- `policy-outcome-replan-boundary.md`: \"Actionable feedback contract is deferred (no structured 'DenialReason' field exists in current `ProviderFailure`).\"\n\n**Minimum conceptual fields (derived from `AgentGuardResult`):**\n1. `rawAction` — the original denied action\n2. `capability` — the normalized capability that was denied\n3. `target` — the target/resource\n4. `decision` — the policy decision (Deny)\n5. `reason` — the denial reason\n\n**No dedicated DTO is canonically required.** The orchestration layer may construct correction feedback from `AgentGuardResult` fields directly, or may define a dedicated DTO if operational needs require it. The exact shape is deferred.\n\n---"
   },
   "7": {
     "ref": "7",
-    "path": "frontend-code-style.md",
-    "title": "7. Файли / іменування",
-    "start_line": 161,
-    "end_line": 172,
-    "char_count": 503,
-    "text": "## 7. Файли / іменування\n\n| Що                | Як                                         |\n| ----------------- | ------------------------------------------ |\n| Компонент / папка | `PascalCase`                               |\n| Хуки              | `useSomething.ts`                          |\n| Утиліти           | `camelCase.ts`                             |\n| CSS module        | `Name.module.scss`                         |\n| View UI store     | `xUiStore.ts` + `XStoreContext.tsx` (ADR 0001) |\n\n---"
+    "path": "decisions/correction-loop-framework.md",
+    "title": "7. Ownership Boundary",
+    "start_line": 387,
+    "end_line": 399,
+    "char_count": 942,
+    "text": "### 7. Ownership Boundary\n\n| Responsibility | Owner | Canonical Evidence |\n|----------------|-------|-------------------|\n| Producing denial facts | **Agent Guard / Policy Evaluator** | `PolicyEvaluationResult.Reason`; `AgentGuardResult` |\n| Deciding correction eligibility | **Orchestration** | `policy-outcome-replan-boundary.md`: \"DENY MAY become trigger for correction/replan flow; exact eligibility conditions are deferred\" |\n| Constructing feedback | **Orchestration** | `correction-loop.md`: \"ForgeGate corrective feedback\"; `policy-outcome-replan-boundary.md`: \"Correction loop is ORCHESTRATION concern\" |\n| Invoking model again | **Orchestration** | `correction-loop.md`: \"same model replans\" |\n| Tracking retry/replan budget | **Orchestration** | `policy-outcome-replan-boundary.md`: \"Budget management: bounded retry\" |\n| Deciding when to stop | **Orchestration** | Based on `AgentGuardResult.Decision` and budget exhaustion |\n\n---"
   },
   "8": {
     "ref": "8",
-    "path": "frontend-code-style.md",
-    "title": "8. Відхилення для сайту (свідомі)",
-    "start_line": 173,
-    "end_line": 181,
-    "char_count": 442,
-    "text": "## 8. Відхилення для сайту (свідомі)\n\n- **Токени** — існуюча landing-палітра в `index.css` (`--ink` / Syne / DM Sans); не копіювати Doc Hub `--dh-*` і не Searates purple.\n- **Немає Tailwind** на сайті — legacy = великий `index.css`; ціль = SCSS modules.\n- **Admin** (`admin/`, `vite.admin.config.ts`) — той самий канон, коли чіпаємо; не обов’язково в першому PR.\n- **i18n / Router** — chrome providers; виняток з ADR 0001 anti-singleton.\n\n---"
+    "path": "decisions/correction-loop-framework.md",
+    "title": "8. Safety / Integrity Constraints",
+    "start_line": 400,
+    "end_line": 412,
+    "char_count": 1072,
+    "text": "### 8. Safety / Integrity Constraints\n\n| Constraint | Status | Evidence |\n|------------|--------|----------|\n| No policy bypass | **CANONICAL** | `agent-guard-capability-translation.md` §7: correction is \"secondary mechanism\" |\n| No conversion of `Deny` into `Allow` without re-evaluation | **CANONICAL** | Each round re-enters full pipeline (see §5) |\n| No new `PolicyDecision` value | **CANONICAL** | `policy-outcome-replan-boundary.md`: 3-value enum fixed |\n| No fabricated suggested fix | **OWNER-DEFINED** | Derived from principle that model generates correction (§7: \"model can incorporate\"), but no canonical document explicitly states \"no suggested fix\". The constraint follows from the architecture but is not canonically enumerated. |\n| No mutation of authoritative policy state through correction feedback | **CANONICAL** | Each round is independent; policy is read-only from correction perspective |\n| No unbounded loop | **CANONICAL** | \"bounded retry budget\" per `correction-loop.md`, `agent-guard-capability-translation.md` §7, `deferred-triggers.md` |\n\n---"
   },
   "9": {
     "ref": "9",
@@ -91,11 +82,20 @@
   },
   "10": {
     "ref": "10",
+    "path": "decisions/correction-loop-framework.md",
+    "title": "10. Slice 33-B Verdict",
+    "start_line": 426,
+    "end_line": 668,
+    "char_count": 20214,
+    "text": "### 10. Slice 33-B Verdict\n\n**DECIDED FOR V0.1.**\n\nThe 33-B contract is fully owner-decided except for:\n- D8 (actionable denial criteria) — deferred pending empirical input.\n- D11 (concrete DTO representation) — deferred to implementation slice.\n- `ActionIntent` kind structural changes — deferred per `backlog.md`.\n- Authorization context changes — deferred pending security analysis.\n\n**Slice 33-B is ready for owner decision review.** The framework boundaries are established; the remaining TBD items require empirical input before production implementation.\n\n- **Recommended range** (`recommended_min`, `recommended_max`, `default`). Owner decision requiring empirical input.\n- **Exact retry budget number** (e.g., max 1, 2, 3 rounds). Owner decision requiring empirical input.\n- **Actionable feedback contract** — the precise DTO/structure of the correction request sent to the model.\n- **ActionIntent schema** (kind/target/mechanism/scope fields and types) — necessary before correction can validate what the model is allowed to change.\n- **Structural validation contract** — what is validated, where, how; prerequisite for knowing when a \"malformed\" correction is recoverable.\n- **First deterministic allow/deny rules** — prerequisite for knowing which DENYs are actionable.\n- **Timeout / circuit breaker conditions** — when to abort the loop beyond budget exhaustion.\n- **Client-facing representation of correction failure** — what the user sees when the loop exhausts.\n- **Layer 4 (semantic reasoner) interaction with correction** — whether a Layer 4 finding can trigger correction (deferred to Slice 36).\n\n---\n\n## Implementation Boundary\n\nThis decision enables Slice 33 implementation of:\n- **Orchestration-layer correction loop ownership** — the loop is owned by the caller, not by Agent Guard.\n- **Configurable budget parameter** — a stub accepting a tunable budget value (exact default TBD).\n- **Eligibility gating** — correction invoked ONLY on `Deny` from a successfully evaluated pipeline.\n- **Full pipeline re-entry** — default assumption; each round enters normalization → translation → policy evaluation → (optional) Layer 3.\n- **No changes** to `PolicyDecision`, `AgentGuardResult`, `AgentGuardEvent`, or any Agent Guard domain type.\n\nThis decision does NOT enable:\n- A concrete `ICorrectionLoop` interface signature — the actionable feedback DTO and model interaction contract remain deferred per `deferred-triggers.md` and `backlog.md`.\n- Persistence for correction rounds (Slice 35).\n- Admin UI for correction history (Slice 38).\n- Semantic reasoner integration with correction (Slice 36).\n- CompletionVerifier interaction with correction (Slice 37).\n\n---\n\n## Acceptance Criteria\nCriteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded.\n\n- [ ] The correction loop framework is implemented as an **orchestration-layer concern** — no changes to `ForgeGate.Application.AgentGuard`.\n- [ ] Eligibility gate prevents correction invocation for `Allow`, `RequireHumanApproval`, and all failure stages (`NormalizationFailed`, `TranslationFailed`, `PolicyEvaluationFailed`).\n- [ ] Each correction round re-enters the full `AgentGuardService.Evaluate()` pipeline (default assumption; shortcutting deferred).\n- [ ] No new `PolicyDecision` values introduced.\n- [ ] No changes to existing `AgentGuardResult`, `AgentGuardEvent`, or `PolicyDecision` types.\n- [ ] Budget is parameterized (configurable), not hardcoded. Default value is TBD by separate owner decision (see Deferred).\n\n### Explicitly NOT covered by these criteria (deferred)\n- Concrete `ICorrectionLoop` interface signature — awaiting actionable feedback contract.\n- Numeric retry budget value — awaiting empirical owner decision.\n- Client-facing exhaustion message — deferred per `deferred-triggers.md`.\n- Timeout / circuit breaker — deferred.\n- Structured event emission for correction rounds — depends on event schema extension (deferred).\n- [ ] Structured event emitted for each correction round (using existing emitter; Slice 30 already in place).\n\n---\n\n## Slice 33-B — Owner Decision Worksheet\n\n**Purpose:** Compact decision table for the remaining owner decisions in Slice 33-B (Actionable Correction Feedback Contract). Each row contains: Decision ID, Question, Canonical Evidence, Options, Implications, Proposed Wording (if supported), and Status.\n\n---\n\n### D1 — Decision field in feedback\n\n| Field | Content |\n|-------|---------|\n| **Question** | Should `PolicyDecision` (`Deny`) be explicitly included in correction feedback? |\n| **Canonical Evidence** | `Docs/policy/correction-loop.md`: \"policy denial → ForgeGate corrective feedback\". `Docs/decisions/policy-outcome-replan-boundary.md` §1: \"DENY = policy evaluator says 'this candidate action cannot execute as-is'\". |\n| **Options** | (a) Include explicit `decision: Deny` field. (b) Omit — denial is implicit from presence of feedback. |\n| **Implications** | (a) Explicit, unambiguous signal to model. (b) Saves tokens but may reduce clarity in edge cases. |\n| **Decision** | **INCLUDE** — Correction feedback must explicitly communicate that the previous candidate was denied. For the correction-eligible path, the value is `Deny`. No new `PolicyDecision` value is introduced. |\n| **Status** | **DECIDED FOR V0.1** |\n\n---\n\n### D2 — Reason field in feedback\n\n| Field | Content |\n|-------|---------|\n| **Question** | Should the denial `Reason` be mandatory in correction feedback? |\n| **Canonical Evidence** | `Docs/decisions/agent-guard-capability-translation.md` §7: \"The denial reason is **actionable feedback** the model can incorporate.\" `Docs/decisions/policy-outcome-replan-boundary.md`: \"REPLAN = orchestration control flow that MAY feed denial reason back to model for correction.\" |\n| **Options** | (a) Mandatory. (b) Optional — include when available, omit when reason is empty/insufficient. |\n| **Implications** | (a) Model always has the denial rationale. (b) Avoids passing empty or unhelpful reasons. |\n| **Decision** | **INCLUDE — REQUIRED.** The denial reason is mandatory correction feedback. The reason must represent the actual policy/Agent Guard denial reason. Do not fabricate a reason. |\n| **Status** | **DECIDED FOR V0.1** (also CANONICAL per §7) |\n\n---\n\n### D3 — Capability field in feedback\n\n| Field | Content |\n|-------|---------|\n| **Question** | Should the normalized `Capability` (`ActionIntentKind`) be mandatory in correction feedback? Distinguish: Agent Guard result field vs. model-facing feedback content. |\n| **Canonical Evidence** | `Docs/decisions/agent-guard-capability-translation.md` §7: \"the resulting capability was policy-denied\". `Docs/decisions/policy-outcome-replan-boundary.md`: DENY = \"this candidate action cannot execute as-is\" — the capability is the semantic identity of the denied action. |\n| **Options** | (a) Mandatory. (b) Optional. (c) Omit — model only sees raw action. |\n| **Implications** | (a) Model knows the semantic category denied. (b) Reduces token count. (c) Model must infer capability from raw action alone. |\n| **Decision** | **INCLUDE — REQUIRED.** Include the normalized capability associated with the denied candidate. This gives orchestration/model-facing feedback a stable semantic representation of what capability was denied. Do not treat this as permission to mutate or bypass policy. |\n| **Status** | **DECIDED FOR V0.1** |\n\n---\n\n### D4 — RawAction field in feedback\n\n| Field | Content |\n|-------|---------|\n| **Question** | Should the original/raw action be included in correction feedback? |\n| **Canonical Evidence** | `Docs/policy/correction-loop.md`: \"same model replans\" — the model generated the raw action and must receive feedback about it. No canonical document explicitly states whether the raw string must be echoed back. |\n| **Options** | (a) Include always. (b) Include only when required for context (e.g., when capability/target are ambiguous). (c) Exclude — model already knows its original output. |\n| **Implications** | (a) Maximum context for replanning. (b) Balanced approach. (c) Token-efficient but relies on model remembering its own output. |\n| **Decision** | **INCLUDE — OPTIONAL.** `RawAction` may be included when useful for preserving candidate context. It is not mandatory for every correction feedback instance. Do not expose unrelated internal implementation details through this field. |\n| **Status** | **DECIDED FOR V0.1** |\n\n---\n\n### D5 — Target field in feedback\n\n| Field | Content |\n|-------|---------|\n| **Question** | Should `Target` be included in correction feedback? |\n| **Canonical Evidence** | `AgentGuardResult.Target` exists as a field. No canonical document explicitly requires target in model-facing feedback. Target is part of the capability semantics but not separately mandated for feedback. |\n| **Options** | (a) Include always. (b) Include when capability semantics require it. (c) Exclude — target is implicit in raw action. |\n| **Implications** | (a) Full context. (b) Context-aware inclusion. (c) Minimal feedback. |\n| **Decision** | **INCLUDE — OPTIONAL.** `Target` may be included as contextual information for replanning. It is not mandatory for every correction feedback instance. |\n| **Status** | **DECIDED FOR V0.1** |\n\n---\n\n### D6 — Layer 3 finding in feedback\n\n| Field | Content |\n|-------|---------|\n| **Question** | Should `Layer3Result` be passed into correction feedback? Consider whether Layer 3 is: (a) policy-denial context, (b) a separate evaluation layer, (c) potentially sensitive/internal evidence. |\n| **Canonical Evidence** | `Docs/decisions/layer-3-evaluation-result-boundary.md`: \"Layer 3 communicates **what its risk/suspicion evaluation found**... Orchestration decides **what to do with that finding**.\" \"Layer 3 does NOT own... PolicyDecision production, REPLAN production.\" Pipeline position: Layer 3 → Orchestration → Layer 4 → Policy Decision → REPLAN. Layer 3 is a **separate evaluation layer**, not policy-denial context. |\n| **Options** | (a) Include — risk/suspicion finding may inform replanning. (b) Exclude — Layer 3 is internal evaluation; denial reason suffices. (c) Include only when `HasRiskFinding == true`. |\n| **Implications** | (a) Model sees risk signal alongside denial. (b) Cleaner separation of concerns. (c) Targeted inclusion reduces noise. |\n| **Decision** | **EXCLUDE FROM THE BASE CORRECTION CONTRACT.** Do not make `Layer3Result` part of the base correction feedback contract. Layer 3 is a separate evaluation layer and the existing correction contract should remain focused on actionable policy-denial feedback. If a future owner decision establishes a specific Layer 3 → correction interaction, that should be handled separately. Do not implement that future interaction now. |\n| **Status** | **DECIDED FOR V0.1** |\n\n---\n\n### D7 — Metadata field in feedback\n\n| Field | Content |\n|-------|---------|\n| **Question** | Should generic `AgentGuardResult.Metadata` cross the correction feedback boundary? |\n| **Canonical Evidence** | `AgentGuardResult.Metadata` is an optional `string?` field with no defined contract in canonical docs. It is described as carrying evaluation context but has no schema, no semantics, and no bounded usage documented. |\n| **Options** | (a) Include — may carry useful context. (b) Exclude — unbounded metadata bag risks leaking internal state. (c) Include only specific, documented metadata keys. |\n| **Implications** | (a) Maximum flexibility, maximum risk. (b) Safe but may lose useful context. (c) Balanced but requires metadata schema definition. |\n| **Decision** | **EXCLUDE FROM THE BASE CORRECTION CONTRACT.** Do not expose the generic `AgentGuardResult.Metadata` bag through the correction feedback contract. The metadata field has no sufficiently bounded model-facing contract and should not become an uncontrolled extension point. Specific metadata can be added later only through an explicit owner decision. |\n| **Status** | **DECIDED FOR V0.1** |\n\n---\n\n### D8 — Actionable denia"
+  },
+  "0": {
+    "ref": "0",
     "path": "frontend-code-style.md",
-    "title": "10. Приклад",
-    "start_line": 199,
-    "end_line": 201,
-    "char_count": 111,
-    "text": "## 10. Приклад\n\nДив. `src/components/SocialLinks/` після пілоту — BEM + `classnames/bind` + tokens з abstracts."
+    "title": "0. Поточний стан сайту (базовий)",
+    "start_line": 13,
+    "end_line": 25,
+    "char_count": 687,
+    "text": "## 0. Поточний стан сайту (базовий)\n\n| Зараз | Ціль (цей документ) |\n| ----- | ------------------- |\n| Глобальний `src/index.css` + utility-ish class names у JSX | SCSS modules + BEM + `classnames/bind` для **нового** UI |\n| Плоскі файли `src/components/*.tsx` | Одна папка = один компонент + `index.ts` + `*.module.scss` |\n| Page UI у `useState` | View UI → ADR 0001 factory + Provider; i18n / router лишаються |\n| Немає Prettier / classnames / sass / zustand | Додати при першому міграційному PR (чекліст §9) |\n\n**Правило інтеграції:** новий або суттєво розбитий UI пишемо вже під цей канон. Старий `index.css` не переписуємо «за компанію» — лише коли чіпаємо той самий компонент.\n\n---"
   }
 }

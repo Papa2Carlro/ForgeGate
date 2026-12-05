@@ -33,6 +33,78 @@
       "snippet": "## Open Questions (Deferred) - Exact `ActionIntent` schema (kind/target/mechanism/scope fields and types) - Capability registry: how capabilities are declared, versioned, discovere"
     },
     {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What the correction may change",
+      "start_line": 99,
+      "snippet": "### What the correction may change The correction is fed back to the **same model** for replanning. The model may change: - Tool arguments (e.g., different path, different flags) -"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "5. Allowed Correction Scope",
+      "start_line": 348,
+      "snippet": "### 5. Allowed Correction Scope **Verdict: PARTIALLY CANONICAL, PARTIALLY UNRESOLVED** **Canonical:** - The model \"replans\" (`correction-loop.md`). This implies the model generates"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "9. Unresolved Owner Decisions (Slice 33-B)",
+      "start_line": 413,
+      "snippet": "### 9. Unresolved Owner Decisions (Slice 33-B) | Decision | Status | Required For | |----------|--------|--------------| | Actionable denial criteria | **TBD** | Empirical input (f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "9. Unresolved Owner Decisions (Slice 33-B)",
+      "start_line": 413,
+      "snippet": "### 9. Unresolved Owner Decisions (Slice 33-B) | Decision | Status | Required For | |----------|--------|--------------| | Actionable denial criteria | **TBD** | Empirical input (f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "10. Slice 33-B Verdict",
+      "start_line": 426,
+      "snippet": "### 10. Slice 33-B Verdict **DECIDED FOR V0.1.** The 33-B contract is fully owner-decided except for: - D8 (actionable denial criteria) — deferred pending empirical input. - D11 (c"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D9 — Correction scope (what the model may change)",
+      "start_line": 598,
+      "snippet": "### D9 — Correction scope (what the model may change) | Field | Content | |-------|---------| | **Question** | For a corrected candidate, what may the model change? | | **Canonical"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D9 — Correction scope (what the model may change)",
+      "start_line": 598,
+      "snippet": "### D9 — Correction scope (what the model may change) | Field | Content | |-------|---------| | **Question** | For a corrected candidate, what may the model change? | | **Canonical"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D9 — Correction scope (what the model may change)",
+      "start_line": 598,
+      "snippet": "### D9 — Correction scope (what the model may change) | Field | Content | |-------|---------| | **Question** | For a corrected candidate, what may the model change? | | **Canonical"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "4. Deferred Decisions",
+      "start_line": 704,
+      "snippet": "### 4. Deferred Decisions | Decision | Deferred To | Reason | |----------|-------------|--------| | D8: Actionable denial criteria | Post-empirical review | Requires false-positive"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "5. Owner-Decided Contract — Slice 33-B (V0.1)",
+      "start_line": 713,
+      "snippet": "### 5. Owner-Decided Contract — Slice 33-B (V0.1) > **OWNER-DECIDED CONTRACT — SLICE 33-B (V0.1)** > > **Required fields:** `decision` (Deny), `reason`, `capability`. > **Optional "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "5. Owner-Decided Contract — Slice 33-B (V0.1)",
+      "start_line": 713,
+      "snippet": "### 5. Owner-Decided Contract — Slice 33-B (V0.1) > **OWNER-DECIDED CONTRACT — SLICE 33-B (V0.1)** > > **Required fields:** `decision` (Deny), `reason`, `capability`. > **Optional "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "5. Owner-Decided Contract — Slice 33-B (V0.1)",
+      "start_line": 713,
+      "snippet": "### 5. Owner-Decided Contract — Slice 33-B (V0.1) > **OWNER-DECIDED CONTRACT — SLICE 33-B (V0.1)** > > **Required fields:** `decision` (Deny), `reason`, `capability`. > **Optional "
+    },
+    {
       "path": "decisions/policy-outcome-replan-boundary.md",
       "heading": "Unresolved (Deferred)",
       "start_line": 74,
@@ -47,7 +119,147 @@
       "snippet": "### 3. Policy Boundary is Semantic Capability, Not Raw Command Policy operates on normalized `ActionIntent` (kind, target, mechanism, scope), not raw command strings. This is consi"
     }
   ],
+  "REPLAN": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Slice 33 is blocked by three unresolved owner decisions explicitly referenced in the milestone roadmap: - Correction prompt design - Retry count / budget - Eligibility c"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Decision",
+      "start_line": 14,
+      "snippet": "## Decision **`REPLAN` is NOT a runtime `PolicyDecision` value.** Runtime policy model remains: ``` PolicyDecision ├── Allow ├── Deny └── RequireHumanApproval ``` `REPLAN` is an **"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Decision",
+      "start_line": 14,
+      "snippet": "## Decision **`REPLAN` is NOT a runtime `PolicyDecision` value.** Runtime policy model remains: ``` PolicyDecision ├── Allow ├── Deny └── RequireHumanApproval ``` `REPLAN` is an **"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "What this means",
+      "start_line": 29,
+      "snippet": "### What this means 1. **`DENY`** = policy evaluator says \"this candidate action cannot execute as-is\" 2. **`REPLAN`** = orchestration control flow that MAY feed denial reason back"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Evidence basis",
+      "start_line": 36,
+      "snippet": "### Evidence basis - ADR 0001 point 7: \"Model correction ... is a secondary mechanism, used only when: the resulting capability was policy-denied\" - `Docs/policy/correction-loop.md"
+    }
+  ],
   "PolicyDecision": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Slice 33 is blocked by three unresolved owner decisions explicitly referenced in the milestone roadmap: - Correction prompt design - Retry count / budget - Eligibility c"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Data the correction loop may pass back to the model",
+      "start_line": 76,
+      "snippet": "### Data the correction loop may pass back to the model A correction request contains: 1. The raw agent action that was evaluated (from `AgentActionObservation.Source.RawAction`). "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What the correction may change",
+      "start_line": 99,
+      "snippet": "### What the correction may change The correction is fed back to the **same model** for replanning. The model may change: - Tool arguments (e.g., different path, different flags) -"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What data is categorically prohibited from being added without a separate decision",
+      "start_line": 112,
+      "snippet": "### What data is categorically prohibited from being added without a separate decision - Any new `PolicyDecision` enum value. - Any field that implies a correction loop is automati"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Decision C — Eligibility Matrix",
+      "start_line": 226,
+      "snippet": "## Decision C — Eligibility Matrix | State | Eligible for Correction Loop | Rationale | |-------|-----------------------------|-----------| | `Allow` | **Not Eligible** | Action pr"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "8. Safety / Integrity Constraints",
+      "start_line": 400,
+      "snippet": "### 8. Safety / Integrity Constraints | Constraint | Status | Evidence | |------------|--------|----------| | No policy bypass | **CANONICAL** | `agent-guard-capability-translation"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Implementation Boundary",
+      "start_line": 450,
+      "snippet": "## Implementation Boundary This decision enables Slice 33 implementation of: - **Orchestration-layer correction loop ownership** — the loop is owned by the caller, not by Agent Gua"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D1 — Decision field in feedback",
+      "start_line": 494,
+      "snippet": "### D1 — Decision field in feedback | Field | Content | |-------|---------| | **Question** | Should `PolicyDecision` (`Deny`) be explicitly included in correction feedback? | | **C"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D1 — Decision field in feedback",
+      "start_line": 494,
+      "snippet": "### D1 — Decision field in feedback | Field | Content | |-------|---------| | **Question** | Should `PolicyDecision` (`Deny`) be explicitly included in correction feedback? | | **C"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D12 — Integrity constraints",
+      "start_line": 645,
+      "snippet": "### D12 — Integrity constraints | Field | Content | |-------|---------| | **Question** | Separate canonical constraints from owner contract candidates. | | **Already Canonical** | "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D12 — Integrity constraints",
+      "start_line": 645,
+      "snippet": "### D12 — Integrity constraints | Field | Content | |-------|---------| | **Question** | Separate canonical constraints from owner contract candidates. | | **Already Canonical** | "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "2. Canonical Constraints (explicitly cited)",
+      "start_line": 686,
+      "snippet": "### 2. Canonical Constraints (explicitly cited) 1. `correction-loop.md`: \"policy denial → ForgeGate corrective feedback → same model replans → policy evaluates again\" 2. `agent-gua"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "5. Owner-Decided Contract — Slice 33-B (V0.1)",
+      "start_line": 713,
+      "snippet": "### 5. Owner-Decided Contract — Slice 33-B (V0.1) > **OWNER-DECIDED CONTRACT — SLICE 33-B (V0.1)** > > **Required fields:** `decision` (Deny), `reason`, `capability`. > **Optional "
+    },
     {
       "path": "decisions/layer-3-attribution-contract.md",
       "heading": "Context",
@@ -95,6 +307,814 @@
       "heading": "For Policy Layer",
       "start_line": 45,
       "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
+    }
+  ],
+  "DENY": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Slice 33 is blocked by three unresolved owner decisions explicitly referenced in the milestone roadmap: - Correction prompt design - Retry count / budget - Eligibility c"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What is a correction request",
+      "start_line": 59,
+      "snippet": "### What is a correction request A correction request is structured feedback produced by the orchestration layer after a `DENY` outcome from a **successfully translated** candidate"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Decision",
+      "start_line": 14,
+      "snippet": "## Decision **`REPLAN` is NOT a runtime `PolicyDecision` value.** Runtime policy model remains: ``` PolicyDecision ├── Allow ├── Deny └── RequireHumanApproval ``` `REPLAN` is an **"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "What this means",
+      "start_line": 29,
+      "snippet": "### What this means 1. **`DENY`** = policy evaluator says \"this candidate action cannot execute as-is\" 2. **`REPLAN`** = orchestration control flow that MAY feed denial reason back"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "What this means",
+      "start_line": 29,
+      "snippet": "### What this means 1. **`DENY`** = policy evaluator says \"this candidate action cannot execute as-is\" 2. **`REPLAN`** = orchestration control flow that MAY feed denial reason back"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "What this means",
+      "start_line": 29,
+      "snippet": "### What this means 1. **`DENY`** = policy evaluator says \"this candidate action cannot execute as-is\" 2. **`REPLAN`** = orchestration control flow that MAY feed denial reason back"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "For Orchestration Layer",
+      "start_line": 51,
+      "snippet": "### For Orchestration Layer - Correction loop is ORCHESTRATION concern, not policy concern - `DENY` MAY become trigger for correction/replan flow; exact eligibility conditions are "
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "For Documentation",
+      "start_line": 58,
+      "snippet": "### For Documentation - `Docs/policy/outcomes.md`: \"ALLOW / DENY / REPLAN / ASK_USER\" should be interpreted as SYSTEM-LEVEL outcomes; REPLAN describes orchestration behavior after "
+    }
+  ],
+  "RequireHumanApproval": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What is a correction request",
+      "start_line": 59,
+      "snippet": "### What is a correction request A correction request is structured feedback produced by the orchestration layer after a `DENY` outcome from a **successfully translated** candidate"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What data is categorically prohibited from being added without a separate decision",
+      "start_line": 112,
+      "snippet": "### What data is categorically prohibited from being added without a separate decision - Any new `PolicyDecision` enum value. - Any field that implies a correction loop is automati"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Decision C — Eligibility Matrix",
+      "start_line": 226,
+      "snippet": "## Decision C — Eligibility Matrix | State | Eligible for Correction Loop | Rationale | |-------|-----------------------------|-----------| | `Allow` | **Not Eligible** | Action pr"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "For ASK_USER / RequireHumanApproval",
+      "start_line": 63,
+      "snippet": "### For ASK_USER / RequireHumanApproval - `RequireHumanApproval` in code serves the role of `ASK_USER` in docs - Naming difference is intentional (code is more descriptive) - No be"
+    },
+    {
+      "path": "protocol/openai-compat.md",
+      "heading": "Agent Guard Policy Outcomes",
+      "start_line": 11,
+      "snippet": "### Agent Guard Policy Outcomes When Agent Guard evaluates a tool call and produces a policy decision, the HTTP response reflects the decision: | Policy Decision | HTTP Status | er"
+    }
+  ],
+  "Allow": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What is a correction request",
+      "start_line": 59,
+      "snippet": "### What is a correction request A correction request is structured feedback produced by the orchestration layer after a `DENY` outcome from a **successfully translated** candidate"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Decision C — Eligibility Matrix",
+      "start_line": 226,
+      "snippet": "## Decision C — Eligibility Matrix | State | Eligible for Correction Loop | Rationale | |-------|-----------------------------|-----------| | `Allow` | **Not Eligible** | Action pr"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "8. Safety / Integrity Constraints",
+      "start_line": 400,
+      "snippet": "### 8. Safety / Integrity Constraints | Constraint | Status | Evidence | |------------|--------|----------| | No policy bypass | **CANONICAL** | `agent-guard-capability-translation"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
+    }
+  ],
+  "AgentGuardResult": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Who formulates it",
+      "start_line": 70,
+      "snippet": "### Who formulates it The orchestration layer forms the correction request. Agent Guard does NOT produce it — it only produces `AgentGuardResult` with `Decision` and `Reason`. The "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Unit of retry (Owner Decision)",
+      "start_line": 143,
+      "snippet": "### Unit of retry (Owner Decision) One correction round is defined as: orchestration feeds correction request → model replans → candidate re-enters the Agent Guard pipeline → new `"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "When the budget is consumed (Owner Decision)",
+      "start_line": 195,
+      "snippet": "### When the budget is consumed (Owner Decision) The budget is consumed when a correction round produces a new `AgentGuardResult` with `Decision == Deny`. Allow outcomes exit the l"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What happens on exhaustion (Owner Decision)",
+      "start_line": 214,
+      "snippet": "### What happens on exhaustion (Owner Decision) On budget exhaustion, the orchestration returns the last `AgentGuardResult` (a `Deny`) as the final outcome. No further correction a"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "2. Correction Feedback Boundary",
+      "start_line": 292,
+      "snippet": "### 2. Correction Feedback Boundary **Verdict: CANONICAL** The boundary is: ``` Policy / Agent Guard → AgentGuardResult (Decision + Reason + context) → Orchestration → correction f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "6. Contract Shape",
+      "start_line": 369,
+      "snippet": "### 6. Contract Shape **Verdict: DEFERRED** **Canonical evidence:** - `policy-outcome-replan-boundary.md`: \"Actionable feedback contract is deferred (no structured 'DenialReason' f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "6. Contract Shape",
+      "start_line": 369,
+      "snippet": "### 6. Contract Shape **Verdict: DEFERRED** **Canonical evidence:** - `policy-outcome-replan-boundary.md`: \"Actionable feedback contract is deferred (no structured 'DenialReason' f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "7. Ownership Boundary",
+      "start_line": 387,
+      "snippet": "### 7. Ownership Boundary | Responsibility | Owner | Canonical Evidence | |----------------|-------|-------------------| | Producing denial facts | **Agent Guard / Policy Evaluator"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "9. Unresolved Owner Decisions (Slice 33-B)",
+      "start_line": 413,
+      "snippet": "### 9. Unresolved Owner Decisions (Slice 33-B) | Decision | Status | Required For | |----------|--------|--------------| | Actionable denial criteria | **TBD** | Empirical input (f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Implementation Boundary",
+      "start_line": 450,
+      "snippet": "## Implementation Boundary This decision enables Slice 33 implementation of: - **Orchestration-layer correction loop ownership** — the loop is owned by the caller, not by Agent Gua"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D11 — Contract representation",
+      "start_line": 631,
+      "snippet": "### D11 — Contract representation | Field | Content | |-------|---------| | **Question** | Does 33-B require a dedicated structured DTO/contract for correction feedback? Distinguis"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D11 — Contract representation",
+      "start_line": 631,
+      "snippet": "### D11 — Contract representation | Field | Content | |-------|---------| | **Question** | Does 33-B require a dedicated structured DTO/contract for correction feedback? Distinguis"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "5. Owner-Decided Contract — Slice 33-B (V0.1)",
+      "start_line": 713,
+      "snippet": "### 5. Owner-Decided Contract — Slice 33-B (V0.1) > **OWNER-DECIDED CONTRACT — SLICE 33-B (V0.1)** > > **Required fields:** `decision` (Deny), `reason`, `capability`. > **Optional "
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "For Policy Layer",
+      "start_line": 45,
+      "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
+    },
+    {
+      "path": "planning/slice-30-task.md",
+      "heading": "Context",
+      "start_line": 17,
+      "snippet": "## Context `AgentGuardService.Evaluate()` currently returns `AgentGuardResult` but emits no events. ADR #8 (`agent-guard-capability-translation.md`) mandates: > Every Agent Guard i"
+    }
+  ],
+  "Decision": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Who formulates it",
+      "start_line": 70,
+      "snippet": "### Who formulates it The orchestration layer forms the correction request. Agent Guard does NOT produce it — it only produces `AgentGuardResult` with `Decision` and `Reason`. The "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "2. Correction Feedback Boundary",
+      "start_line": 292,
+      "snippet": "### 2. Correction Feedback Boundary **Verdict: CANONICAL** The boundary is: ``` Policy / Agent Guard → AgentGuardResult (Decision + Reason + context) → Orchestration → correction f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "3. Feedback Data Matrix",
+      "start_line": 310,
+      "snippet": "### 3. Feedback Data Matrix | Data Field | Source in AgentGuardResult | Classification | Rationale | |------------|---------------------------|----------------|-----------| | Origi"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "For Policy Layer",
+      "start_line": 45,
+      "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "Reason": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Who formulates it",
+      "start_line": 70,
+      "snippet": "### Who formulates it The orchestration layer forms the correction request. Agent Guard does NOT produce it — it only produces `AgentGuardResult` with `Decision` and `Reason`. The "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Who formulates it",
+      "start_line": 70,
+      "snippet": "### Who formulates it The orchestration layer forms the correction request. Agent Guard does NOT produce it — it only produces `AgentGuardResult` with `Decision` and `Reason`. The "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "2. Correction Feedback Boundary",
+      "start_line": 292,
+      "snippet": "### 2. Correction Feedback Boundary **Verdict: CANONICAL** The boundary is: ``` Policy / Agent Guard → AgentGuardResult (Decision + Reason + context) → Orchestration → correction f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "3. Feedback Data Matrix",
+      "start_line": 310,
+      "snippet": "### 3. Feedback Data Matrix | Data Field | Source in AgentGuardResult | Classification | Rationale | |------------|---------------------------|----------------|-----------| | Origi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D2 — Reason field in feedback",
+      "start_line": 507,
+      "snippet": "### D2 — Reason field in feedback | Field | Content | |-------|---------| | **Question** | Should the denial `Reason` be mandatory in correction feedback? | | **Canonical Evidence*"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "For Policy Layer",
+      "start_line": 45,
+      "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
+    }
+  ],
+  "PolicyEvaluationResult": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Who formulates it",
+      "start_line": 70,
+      "snippet": "### Who formulates it The orchestration layer forms the correction request. Agent Guard does NOT produce it — it only produces `AgentGuardResult` with `Decision` and `Reason`. The "
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "For Policy Layer",
+      "start_line": 45,
+      "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
+    }
+  ],
+  "ActionIntentKind": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Data the correction loop may pass back to the model",
+      "start_line": 76,
+      "snippet": "### Data the correction loop may pass back to the model A correction request contains: 1. The raw agent action that was evaluated (from `AgentActionObservation.Source.RawAction`). "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "3. Feedback Data Matrix",
+      "start_line": 310,
+      "snippet": "### 3. Feedback Data Matrix | Data Field | Source in AgentGuardResult | Classification | Rationale | |------------|---------------------------|----------------|-----------| | Origi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D3 — Capability field in feedback",
+      "start_line": 520,
+      "snippet": "### D3 — Capability field in feedback | Field | Content | |-------|---------| | **Question** | Should the normalized `Capability` (`ActionIntentKind`) be mandatory in correction fe"
+    }
+  ],
+  "Layer3EvaluationResult": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether previous policy failures / findings are included",
+      "start_line": 89,
+      "snippet": "### Whether previous policy failures / findings are included Previous correction-round outcomes (i.e., that this is round N of M) may be included in the feedback context, enabling "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Decision C — Eligibility Matrix",
+      "start_line": 226,
+      "snippet": "## Decision C — Eligibility Matrix | State | Eligible for Correction Loop | Rationale | |-------|-----------------------------|-----------| | `Allow` | **Not Eligible** | Action pr"
+    }
+  ],
+  "Deny": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)",
+      "start_line": 205,
+      "snippet": "### Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision) - **After `Deny`: YES.** This is the canonical correction path per `agent-guard-capabi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What happens on exhaustion (Owner Decision)",
+      "start_line": 214,
+      "snippet": "### What happens on exhaustion (Owner Decision) On budget exhaustion, the orchestration returns the last `AgentGuardResult` (a `Deny`) as the final outcome. No further correction a"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "What happens on exhaustion (Owner Decision)",
+      "start_line": 214,
+      "snippet": "### What happens on exhaustion (Owner Decision) On budget exhaustion, the orchestration returns the last `AgentGuardResult` (a `Deny`) as the final outcome. No further correction a"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Decision C — Eligibility Matrix",
+      "start_line": 226,
+      "snippet": "## Decision C — Eligibility Matrix | State | Eligible for Correction Loop | Rationale | |-------|-----------------------------|-----------| | `Allow` | **Not Eligible** | Action pr"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "When the correction loop stops",
+      "start_line": 245,
+      "snippet": "### When the correction loop stops The loop stops when any of the following occurs: 1. `AgentGuardResult.Decision == Allow` — action approved; proceed to execution. 2. `AgentGuardR"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether a failed correction attempt is a normal pipeline failure",
+      "start_line": 253,
+      "snippet": "### Whether a failed correction attempt is a normal pipeline failure A correction attempt that produces a `Deny` is a **normal DENY outcome** — it is not a pipeline failure. The or"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "3. Feedback Data Matrix",
+      "start_line": 310,
+      "snippet": "### 3. Feedback Data Matrix | Data Field | Source in AgentGuardResult | Classification | Rationale | |------------|---------------------------|----------------|-----------| | Origi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "8. Safety / Integrity Constraints",
+      "start_line": 400,
+      "snippet": "### 8. Safety / Integrity Constraints | Constraint | Status | Evidence | |------------|--------|----------| | No policy bypass | **CANONICAL** | `agent-guard-capability-translation"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Implementation Boundary",
+      "start_line": 450,
+      "snippet": "## Implementation Boundary This decision enables Slice 33 implementation of: - **Orchestration-layer correction loop ownership** — the loop is owned by the caller, not by Agent Gua"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D1 — Decision field in feedback",
+      "start_line": 494,
+      "snippet": "### D1 — Decision field in feedback | Field | Content | |-------|---------| | **Question** | Should `PolicyDecision` (`Deny`) be explicitly included in correction feedback? | | **C"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D1 — Decision field in feedback",
+      "start_line": 494,
+      "snippet": "### D1 — Decision field in feedback | Field | Content | |-------|---------| | **Question** | Should `PolicyDecision` (`Deny`) be explicitly included in correction feedback? | | **C"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Owner Decision Matrix (D1–D12)",
+      "start_line": 669,
+      "snippet": "### 1. Owner Decision Matrix (D1–D12) | ID | Decision | Status | |----|----------|--------| | D1 | Decision field in feedback | **DECIDED FOR V0.1** — Include (`Deny`) | | D2 | Rea"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "Context",
+      "start_line": 10,
+      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
+    },
+    {
+      "path": "protocol/openai-compat.md",
+      "heading": "Agent Guard Policy Outcomes",
+      "start_line": 11,
+      "snippet": "### Agent Guard Policy Outcomes When Agent Guard evaluates a tool call and produces a policy decision, the HTTP response reflects the decision: | Policy Decision | HTTP Status | er"
+    }
+  ],
+  "NormalizationFailed": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Decision C — Eligibility Matrix",
+      "start_line": 226,
+      "snippet": "## Decision C — Eligibility Matrix | State | Eligible for Correction Loop | Rationale | |-------|-----------------------------|-----------| | `Allow` | **Not Eligible** | Action pr"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether a failed correction attempt is a normal pipeline failure",
+      "start_line": 253,
+      "snippet": "### Whether a failed correction attempt is a normal pipeline failure A correction attempt that produces a `Deny` is a **normal DENY outcome** — it is not a pipeline failure. The or"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    }
+  ],
+  "TranslationFailed": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Decision C — Eligibility Matrix",
+      "start_line": 226,
+      "snippet": "## Decision C — Eligibility Matrix | State | Eligible for Correction Loop | Rationale | |-------|-----------------------------|-----------| | `Allow` | **Not Eligible** | Action pr"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether a failed correction attempt is a normal pipeline failure",
+      "start_line": 253,
+      "snippet": "### Whether a failed correction attempt is a normal pipeline failure A correction attempt that produces a `Deny` is a **normal DENY outcome** — it is not a pipeline failure. The or"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    }
+  ],
+  "PolicyEvaluationFailed": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Decision C — Eligibility Matrix",
+      "start_line": 226,
+      "snippet": "## Decision C — Eligibility Matrix | State | Eligible for Correction Loop | Rationale | |-------|-----------------------------|-----------| | `Allow` | **Not Eligible** | Action pr"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether a failed correction attempt is a normal pipeline failure",
+      "start_line": 253,
+      "snippet": "### Whether a failed correction attempt is a normal pipeline failure A correction attempt that produces a `Deny` is a **normal DENY outcome** — it is not a pipeline failure. The or"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    }
+  ],
+  "AgentAction": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Whether each corrected action must re-evaluate policy (Owner Decision)",
+      "start_line": 267,
+      "snippet": "### Whether each corrected action must re-evaluate policy (Owner Decision) **Yes (Default Assumption).** Each corrected candidate is treated as a new `AgentAction` that enters the "
+    }
+  ],
+  "ProviderFailure": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "6. Contract Shape",
+      "start_line": 369,
+      "snippet": "### 6. Contract Shape **Verdict: DEFERRED** **Canonical evidence:** - `policy-outcome-replan-boundary.md`: \"Actionable feedback contract is deferred (no structured 'DenialReason' f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D8 — Actionable denial criteria",
+      "start_line": 585,
+      "snippet": "### D8 — Actionable denial criteria | Field | Content | |-------|---------| | **Question** | What qualifies a denial as \"actionable feedback\" sufficient to permit correction? | | *"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D11 — Contract representation",
+      "start_line": 631,
+      "snippet": "### D11 — Contract representation | Field | Content | |-------|---------| | **Question** | Does 33-B require a dedicated structured DTO/contract for correction feedback? Distinguis"
+    },
+    {
+      "path": "decisions/policy-outcome-replan-boundary.md",
+      "heading": "For Orchestration Layer",
+      "start_line": 51,
+      "snippet": "### For Orchestration Layer - Correction loop is ORCHESTRATION concern, not policy concern - `DENY` MAY become trigger for correction/replan flow; exact eligibility conditions are "
+    }
+  ],
+  "Capability": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "2. Correction Feedback Boundary",
+      "start_line": 292,
+      "snippet": "### 2. Correction Feedback Boundary **Verdict: CANONICAL** The boundary is: ``` Policy / Agent Guard → AgentGuardResult (Decision + Reason + context) → Orchestration → correction f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "3. Feedback Data Matrix",
+      "start_line": 310,
+      "snippet": "### 3. Feedback Data Matrix | Data Field | Source in AgentGuardResult | Classification | Rationale | |------------|---------------------------|----------------|-----------| | Origi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D3 — Capability field in feedback",
+      "start_line": 520,
+      "snippet": "### D3 — Capability field in feedback | Field | Content | |-------|---------| | **Question** | Should the normalized `Capability` (`ActionIntentKind`) be mandatory in correction fe"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "Target": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "2. Correction Feedback Boundary",
+      "start_line": 292,
+      "snippet": "### 2. Correction Feedback Boundary **Verdict: CANONICAL** The boundary is: ``` Policy / Agent Guard → AgentGuardResult (Decision + Reason + context) → Orchestration → correction f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "3. Feedback Data Matrix",
+      "start_line": 310,
+      "snippet": "### 3. Feedback Data Matrix | Data Field | Source in AgentGuardResult | Classification | Rationale | |------------|---------------------------|----------------|-----------| | Origi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D5 — Target field in feedback",
+      "start_line": 546,
+      "snippet": "### D5 — Target field in feedback | Field | Content | |-------|---------| | **Question** | Should `Target` be included in correction feedback? | | **Canonical Evidence** | `AgentGu"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D5 — Target field in feedback",
+      "start_line": 546,
+      "snippet": "### D5 — Target field in feedback | Field | Content | |-------|---------| | **Question** | Should `Target` be included in correction feedback? | | **Canonical Evidence** | `AgentGu"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "Metadata": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "2. Correction Feedback Boundary",
+      "start_line": 292,
+      "snippet": "### 2. Correction Feedback Boundary **Verdict: CANONICAL** The boundary is: ``` Policy / Agent Guard → AgentGuardResult (Decision + Reason + context) → Orchestration → correction f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "3. Feedback Data Matrix",
+      "start_line": 310,
+      "snippet": "### 3. Feedback Data Matrix | Data Field | Source in AgentGuardResult | Classification | Rationale | |------------|---------------------------|----------------|-----------| | Origi"
+    }
+  ],
+  "Layer3Result": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "1. Canonical Evidence",
+      "start_line": 279,
+      "snippet": "### 1. Canonical Evidence | Source | Statement | Relevance | |--------|-----------|-----------| | `Docs/policy/correction-loop.md` | \"model → candidate → policy denial → ForgeGate "
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "2. Correction Feedback Boundary",
+      "start_line": 292,
+      "snippet": "### 2. Correction Feedback Boundary **Verdict: CANONICAL** The boundary is: ``` Policy / Agent Guard → AgentGuardResult (Decision + Reason + context) → Orchestration → correction f"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "3. Feedback Data Matrix",
+      "start_line": 310,
+      "snippet": "### 3. Feedback Data Matrix | Data Field | Source in AgentGuardResult | Classification | Rationale | |------------|---------------------------|----------------|-----------| | Origi"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D6 — Layer 3 finding in feedback",
+      "start_line": 559,
+      "snippet": "### D6 — Layer 3 finding in feedback | Field | Content | |-------|---------| | **Question** | Should `Layer3Result` be passed into correction feedback? Consider whether Layer 3 is:"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D6 — Layer 3 finding in feedback",
+      "start_line": 559,
+      "snippet": "### D6 — Layer 3 finding in feedback | Field | Content | |-------|---------| | **Question** | Should `Layer3Result` be passed into correction feedback? Consider whether Layer 3 is:"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "AgentGuardEvent": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Implementation Boundary",
+      "start_line": 450,
+      "snippet": "## Implementation Boundary This decision enables Slice 33 implementation of: - **Orchestration-layer correction loop ownership** — the loop is owned by the caller, not by Agent Gua"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Acceptance Criteria",
+      "start_line": 468,
+      "snippet": "## Acceptance Criteria Criteria below reflect only what is authorized by this decision. Items requiring deferred decisions are excluded. - [ ] The correction loop framework is impl"
+    },
+    {
+      "path": "planning/slice-30-task.md",
+      "heading": "Context",
+      "start_line": 17,
+      "snippet": "## Context `AgentGuardService.Evaluate()` currently returns `AgentGuardResult` but emits no events. ADR #8 (`agent-guard-capability-translation.md`) mandates: > Every Agent Guard i"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Decision",
+      "start_line": 9,
+      "snippet": "## Decision When ForgeGate allows/rejects an action because a supervision subsystem is degraded or unavailable, record an explicit structured audit event using the existing `AgentG"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Event Model",
+      "start_line": 13,
+      "snippet": "### Event Model Use the existing `AgentGuardEvent` type with a new `AgentGuardOutcomeType` value. Do NOT create a separate `DegradedAuditEvent` type. **Rationale:** The existing ev"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Trigger Point",
+      "start_line": 57,
+      "snippet": "### Trigger Point **NOT YET IMPLEMENTED** — deferred to Slice 32 implementation. When degradation is detected in the orchestration layer, call: ```csharp _emitter.Emit(AgentGuardEv"
+    }
+  ],
+  "ICorrectionLoop": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Implementation Boundary",
+      "start_line": 450,
+      "snippet": "## Implementation Boundary This decision enables Slice 33 implementation of: - **Orchestration-layer correction loop ownership** — the loop is owned by the caller, not by Agent Gua"
+    },
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "Explicitly NOT covered by these criteria (deferred)",
+      "start_line": 478,
+      "snippet": "### Explicitly NOT covered by these criteria (deferred) - Concrete `ICorrectionLoop` interface signature — awaiting actionable feedback contract. - Numeric retry budget value — awa"
+    }
+  ],
+  "RawAction": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D4 — RawAction field in feedback",
+      "start_line": 533,
+      "snippet": "### D4 — RawAction field in feedback | Field | Content | |-------|---------| | **Question** | Should the original/raw action be included in correction feedback? | | **Canonical Evi"
+    }
+  ],
+  "CorrectionFeedback": [
+    {
+      "path": "decisions/correction-loop-framework.md",
+      "heading": "D11 — Contract representation",
+      "start_line": 631,
+      "snippet": "### D11 — Contract representation | Field | Content | |-------|---------| | **Question** | Does 33-B require a dedicated structured DTO/contract for correction feedback? Distinguis"
     }
   ],
   "ForeignSessionId": [
@@ -253,124 +1273,12 @@
       "snippet": "## Explicitly Deferred The following items remain OPEN and are intentionally NOT resolved by this decision: - Exact semantic contents of the evaluation finding (what fields/data it"
     }
   ],
-  "REPLAN": [
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Context",
-      "start_line": 10,
-      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Context",
-      "start_line": 10,
-      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Decision",
-      "start_line": 14,
-      "snippet": "## Decision **`REPLAN` is NOT a runtime `PolicyDecision` value.** Runtime policy model remains: ``` PolicyDecision ├── Allow ├── Deny └── RequireHumanApproval ``` `REPLAN` is an **"
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Decision",
-      "start_line": 14,
-      "snippet": "## Decision **`REPLAN` is NOT a runtime `PolicyDecision` value.** Runtime policy model remains: ``` PolicyDecision ├── Allow ├── Deny └── RequireHumanApproval ``` `REPLAN` is an **"
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "What this means",
-      "start_line": 29,
-      "snippet": "### What this means 1. **`DENY`** = policy evaluator says \"this candidate action cannot execute as-is\" 2. **`REPLAN`** = orchestration control flow that MAY feed denial reason back"
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Evidence basis",
-      "start_line": 36,
-      "snippet": "### Evidence basis - ADR 0001 point 7: \"Model correction ... is a secondary mechanism, used only when: the resulting capability was policy-denied\" - `Docs/policy/correction-loop.md"
-    }
-  ],
   "ALLOW": [
     {
       "path": "decisions/policy-outcome-replan-boundary.md",
       "heading": "Context",
       "start_line": 10,
       "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
-    }
-  ],
-  "DENY": [
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Context",
-      "start_line": 10,
-      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Decision",
-      "start_line": 14,
-      "snippet": "## Decision **`REPLAN` is NOT a runtime `PolicyDecision` value.** Runtime policy model remains: ``` PolicyDecision ├── Allow ├── Deny └── RequireHumanApproval ``` `REPLAN` is an **"
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "What this means",
-      "start_line": 29,
-      "snippet": "### What this means 1. **`DENY`** = policy evaluator says \"this candidate action cannot execute as-is\" 2. **`REPLAN`** = orchestration control flow that MAY feed denial reason back"
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "What this means",
-      "start_line": 29,
-      "snippet": "### What this means 1. **`DENY`** = policy evaluator says \"this candidate action cannot execute as-is\" 2. **`REPLAN`** = orchestration control flow that MAY feed denial reason back"
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "What this means",
-      "start_line": 29,
-      "snippet": "### What this means 1. **`DENY`** = policy evaluator says \"this candidate action cannot execute as-is\" 2. **`REPLAN`** = orchestration control flow that MAY feed denial reason back"
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "For Orchestration Layer",
-      "start_line": 51,
-      "snippet": "### For Orchestration Layer - Correction loop is ORCHESTRATION concern, not policy concern - `DENY` MAY become trigger for correction/replan flow; exact eligibility conditions are "
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "For Documentation",
-      "start_line": 58,
-      "snippet": "### For Documentation - `Docs/policy/outcomes.md`: \"ALLOW / DENY / REPLAN / ASK_USER\" should be interpreted as SYSTEM-LEVEL outcomes; REPLAN describes orchestration behavior after "
-    }
-  ],
-  "Allow": [
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Context",
-      "start_line": 10,
-      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
-    }
-  ],
-  "Deny": [
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Context",
-      "start_line": 10,
-      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
-    }
-  ],
-  "RequireHumanApproval": [
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "Context",
-      "start_line": 10,
-      "snippet": "## Context Documentation references `REPLAN` as a canonical outcome alongside `ALLOW`, `DENY`, and `ASK_USER`. Runtime code implements only three `PolicyDecision` values: `Allow`, "
-    },
-    {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "For ASK_USER / RequireHumanApproval",
-      "start_line": 63,
-      "snippet": "### For ASK_USER / RequireHumanApproval - `RequireHumanApproval` in code serves the role of `ASK_USER` in docs - Naming difference is intentional (code is more descriptive) - No be"
     }
   ],
   "Replan": [
@@ -393,44 +1301,38 @@
       "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
     }
   ],
-  "PolicyEvaluationResult": [
+  "RealProviderSmokeTests": [
     {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "For Policy Layer",
-      "start_line": 45,
-      "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
+      "path": "engineering/testing/real-provider.md",
+      "heading": "Explicit Opt-In Gate",
+      "start_line": 5,
+      "snippet": "## Explicit Opt-In Gate Live smoke is disabled by default. It runs only when: ```bash FORGEGATE_RUN_REAL_PROVIDER_SMOKE=true ``` Without this environment variable, `RealProviderSmo"
     }
   ],
-  "Decision": [
+  "XKiroChatCompletionProvider": [
     {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "For Policy Layer",
-      "start_line": 45,
-      "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
-    }
-  ],
-  "Reason": [
+      "path": "engineering/testing/real-provider.md",
+      "heading": "xKiro Live Smoke (first real provider)",
+      "start_line": 37,
+      "snippet": "## xKiro Live Smoke (first real provider) Requires both the gate AND the xKiro runtime key: ```bash FORGEGATE_RUN_REAL_PROVIDER_SMOKE=true \\ XKiro__Endpoint=https://api.xkiro.com/v"
+    },
     {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "For Policy Layer",
-      "start_line": 45,
-      "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
-    }
-  ],
-  "AgentGuardResult": [
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Existing adapter",
+      "start_line": 21,
+      "snippet": "### Existing adapter - `OpenAIChatCompletionProvider`: generic OpenAI-compatible adapter (`Infrastructure/Providers/OpenAICompatible/`). - `XKiroChatCompletionProvider`: dedicated "
+    },
     {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "For Policy Layer",
-      "start_line": 45,
-      "snippet": "### For Policy Layer - `PolicyDecision` enum unchanged — no `Replan` value added - `PolicyEvaluationResult` unchanged — still carries `Decision` + `Reason` - `AgentGuardResult` unc"
-    }
-  ],
-  "ProviderFailure": [
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What the adapter needs to handle",
+      "start_line": 259,
+      "snippet": "### What the adapter needs to handle The adapter (`XKiroChatCompletionProvider`) already uses `route.ProviderNativeModelId` as the model in the request. If the route is created dyn"
+    },
     {
-      "path": "decisions/policy-outcome-replan-boundary.md",
-      "heading": "For Orchestration Layer",
-      "start_line": 51,
-      "snippet": "### For Orchestration Layer - Correction loop is ORCHESTRATION concern, not policy concern - `DENY` MAY become trigger for correction/replan flow; exact eligibility conditions are "
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Same provider, many models",
+      "start_line": 273,
+      "snippet": "### Same provider, many models ``` Provider: xKiro → CatalogEntry[] includes: - minimax/minimax-m2.5:free - minimax/minimax-m2.7:free - qwen/qwen3.8-max:free - mistralai/devstral-m"
     }
   ],
   "PascalCase": [
@@ -521,6 +1423,592 @@
       "snippet": "## 9. Чекліст міграції (сайт) - [x] Додати `prettier` + `prettier.config.cjs`, `classnames`, `sass`, `zustand` (`npm run format`). - [x] Завести `src/styles/abstracts` (аліаси на C"
     }
   ],
+  "ProviderId": [
+    {
+      "path": "models/catalog-contract.md",
+      "heading": "Provider",
+      "start_line": 11,
+      "snippet": "### Provider - Existing domain entity. - Identity: `ProviderId` (ForgeGate internal), `Name` display. - No persistence changes in this slice."
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Provider identity",
+      "start_line": 28,
+      "snippet": "### Provider identity - `ProviderId` (`Domain/Providers/ProviderId.cs`): `record struct`, `Value: string`, `From(string)`. - `Provider` (`Domain/Providers/Provider.cs`): `record`, "
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Routing",
+      "start_line": 42,
+      "snippet": "### Routing - `RoutingConfiguration` (`Infrastructure/Routing/RouteConfigurationModels.cs`): static routes configured in `appsettings.json`. - `ConfiguredRouteResolver`: selects ro"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "4. Canonical Catalog Contract (Proposed — Discovery Only)",
+      "start_line": 116,
+      "snippet": "## 4. Canonical Catalog Contract (Proposed — Discovery Only) This is a **contract proposal**, not an implementation. It is derived from: - Canonical adapter strategy (`quirks.md`, "
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Same logical model, multiple providers",
+      "start_line": 264,
+      "snippet": "### Same logical model, multiple providers ``` LogicalModel: minimax-m2.7 → xKiro route: xkiro:minimax-m2.7 (ProviderNativeModelId = \"minimax/minimax-m2.7\" or free variant) → OpenR"
+    }
+  ],
+  "Name": [
+    {
+      "path": "models/catalog-contract.md",
+      "heading": "Provider",
+      "start_line": 11,
+      "snippet": "### Provider - Existing domain entity. - Identity: `ProviderId` (ForgeGate internal), `Name` display. - No persistence changes in this slice."
+    }
+  ],
+  "LogicalModelId": [
+    {
+      "path": "models/catalog-contract.md",
+      "heading": "LogicalModel",
+      "start_line": 16,
+      "snippet": "### LogicalModel LogicalModel represents a concrete model/version/variant. - Is NOT a model family. - Has persistent internal `LogicalModelId` (ForgeGate internal identity). - Has "
+    },
+    {
+      "path": "models/catalog-contract.md",
+      "heading": "LogicalModel",
+      "start_line": 16,
+      "snippet": "### LogicalModel LogicalModel represents a concrete model/version/variant. - Is NOT a model family. - Has persistent internal `LogicalModelId` (ForgeGate internal identity). - Has "
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Routing",
+      "start_line": 42,
+      "snippet": "### Routing - `RoutingConfiguration` (`Infrastructure/Routing/RouteConfigurationModels.cs`): static routes configured in `appsettings.json`. - `ConfiguredRouteResolver`: selects ro"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "4. Canonical Catalog Contract (Proposed — Discovery Only)",
+      "start_line": 116,
+      "snippet": "## 4. Canonical Catalog Contract (Proposed — Discovery Only) This is a **contract proposal**, not an implementation. It is derived from: - Canonical adapter strategy (`quirks.md`, "
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Key design decisions (derived from canonical docs)",
+      "start_line": 168,
+      "snippet": "### Key design decisions (derived from canonical docs) 1. **Native model ID is separate from canonical identity**: `NativeModelId` (provider-specific, e.g. `\"minimax/minimax-m2.5:f"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "1. Canonical model identity (REQUIRED)",
+      "start_line": 308,
+      "snippet": "### 1. Canonical model identity (REQUIRED) Does `LogicalModelId` (`\"minimax-m2.7\"`) remain the canonical identity, with `NativeModelId` (`\"minimax/minimax-m2.5:free\"`) as provider-"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "1. Canonical model identity (REQUIRED)",
+      "start_line": 308,
+      "snippet": "### 1. Canonical model identity (REQUIRED) Does `LogicalModelId` (`\"minimax-m2.7\"`) remain the canonical identity, with `NativeModelId` (`\"minimax/minimax-m2.5:free\"`) as provider-"
+    }
+  ],
+  "ProviderNativeModelId": [
+    {
+      "path": "models/catalog-contract.md",
+      "heading": "ProviderModel",
+      "start_line": 38,
+      "snippet": "### ProviderModel ProviderModel is a distinct catalog concept representing one provider's concrete offering/native representation of a model. Identity: ``` Provider + ProviderNativ"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    }
+  ],
+  "UNMAPPED": [
+    {
+      "path": "models/catalog-contract.md",
+      "heading": "ProviderModel",
+      "start_line": 38,
+      "snippet": "### ProviderModel ProviderModel is a distinct catalog concept representing one provider's concrete offering/native representation of a model. Identity: ``` Provider + ProviderNativ"
+    }
+  ],
+  "ProviderModelRoute": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Provider architecture (canonical docs)",
+      "start_line": 7,
+      "snippet": "### Provider architecture (canonical docs) - `Docs/providers/capability-based.md`: capability-based abstraction; capabilities belong to `ProviderModelRoute` / exposed model, not pr"
+    }
+  ],
+  "OpenAIChatCompletionProvider": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Existing adapter",
+      "start_line": 21,
+      "snippet": "### Existing adapter - `OpenAIChatCompletionProvider`: generic OpenAI-compatible adapter (`Infrastructure/Providers/OpenAICompatible/`). - `XKiroChatCompletionProvider`: dedicated "
+    }
+  ],
+  "IChatCompletionProvider": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Existing adapter",
+      "start_line": 21,
+      "snippet": "### Existing adapter - `OpenAIChatCompletionProvider`: generic OpenAI-compatible adapter (`Infrastructure/Providers/OpenAICompatible/`). - `XKiroChatCompletionProvider`: dedicated "
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Provider adapter contract",
+      "start_line": 37,
+      "snippet": "### Provider adapter contract - `IChatCompletionProvider` (`Application/Chat/IChatCompletionProvider.cs`): single method `ExecuteAsync(ModelRoute, CanonicalChatRequest, Cancellatio"
+    }
+  ],
+  "Provider": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Provider identity",
+      "start_line": 28,
+      "snippet": "### Provider identity - `ProviderId` (`Domain/Providers/ProviderId.cs`): `record struct`, `Value: string`, `From(string)`. - `Provider` (`Domain/Providers/Provider.cs`): `record`, "
+    }
+  ],
+  "ModelRouteId": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    }
+  ],
+  "ModelRoute": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Routing",
+      "start_line": 42,
+      "snippet": "### Routing - `RoutingConfiguration` (`Infrastructure/Routing/RouteConfigurationModels.cs`): static routes configured in `appsettings.json`. - `ConfiguredRouteResolver`: selects ro"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Capabilities",
+      "start_line": 47,
+      "snippet": "### Capabilities - `ModelCapability` (`Domain/Providers/ModelCapability.cs`): `[Flags]` enum — `None = 0`, `Tools = 1`. - Capabilities are declared on `ModelRoute`, not on provider"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "4. Canonical Catalog Contract (Proposed — Discovery Only)",
+      "start_line": 116,
+      "snippet": "## 4. Canonical Catalog Contract (Proposed — Discovery Only) This is a **contract proposal**, not an implementation. It is derived from: - Canonical adapter strategy (`quirks.md`, "
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Critical boundary preservation",
+      "start_line": 213,
+      "snippet": "### Critical boundary preservation - `ModelRoute.ProviderNativeModelId` remains the provider-native model ID (`\"minimax/minimax-m2.5:free\"`). - `ModelRoute.LogicalModelId` remains "
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What is missing for dynamic selection",
+      "start_line": 219,
+      "snippet": "### What is missing for dynamic selection 1. `IProviderCatalog` interface (not implemented). 2. Catalog adapter for xKiro (`XKiroCatalogAdapter` or similar — uses `/v1/models` endp"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "1. Canonical model identity (REQUIRED)",
+      "start_line": 308,
+      "snippet": "### 1. Canonical model identity (REQUIRED) Does `LogicalModelId` (`\"minimax-m2.7\"`) remain the canonical identity, with `NativeModelId` (`\"minimax/minimax-m2.5:free\"`) as provider-"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "4. Provider-native model ID in route (REQUIRED)",
+      "start_line": 326,
+      "snippet": "### 4. Provider-native model ID in route (REQUIRED) Does `ModelRoute.ProviderNativeModelId` remain the provider-native model ID (e.g. `\"minimax/minimax-m2.5:free\"`)? - **Evidence**"
+    }
+  ],
+  "Enabled": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    }
+  ],
+  "Capabilities": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Key design decisions (derived from canonical docs)",
+      "start_line": 168,
+      "snippet": "### Key design decisions (derived from canonical docs) 1. **Native model ID is separate from canonical identity**: `NativeModelId` (provider-specific, e.g. `\"minimax/minimax-m2.5:f"
+    }
+  ],
+  "ModelCapability": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Capabilities",
+      "start_line": 47,
+      "snippet": "### Capabilities - `ModelCapability` (`Domain/Providers/ModelCapability.cs`): `[Flags]` enum — `None = 0`, `Tools = 1`. - Capabilities are declared on `ModelRoute`, not on provider"
+    }
+  ],
+  "None": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    }
+  ],
+  "Tools": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    }
+  ],
+  "QualityTier": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    }
+  ],
+  "MaxConcurrentExecutions": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Model identity",
+      "start_line": 32,
+      "snippet": "### Model identity - `LogicalModelId` (`Domain/Providers/LogicalModelId.cs`): `record struct`, `Value: string`. - `ModelRouteId` (`Domain/Providers/ModelRouteId.cs`): `record struc"
+    }
+  ],
+  "OpenAIProviderFailureMapper": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Provider adapter contract",
+      "start_line": 37,
+      "snippet": "### Provider adapter contract - `IChatCompletionProvider` (`Application/Chat/IChatCompletionProvider.cs`): single method `ExecuteAsync(ModelRoute, CanonicalChatRequest, Cancellatio"
+    }
+  ],
+  "RoutingConfiguration": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Routing",
+      "start_line": 42,
+      "snippet": "### Routing - `RoutingConfiguration` (`Infrastructure/Routing/RouteConfigurationModels.cs`): static routes configured in `appsettings.json`. - `ConfiguredRouteResolver`: selects ro"
+    }
+  ],
+  "ConfiguredRouteResolver": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Routing",
+      "start_line": 42,
+      "snippet": "### Routing - `RoutingConfiguration` (`Infrastructure/Routing/RouteConfigurationModels.cs`): static routes configured in `appsettings.json`. - `ConfiguredRouteResolver`: selects ro"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What it explicitly excludes",
+      "start_line": 356,
+      "snippet": "### What it explicitly excludes - Dynamic routing (`ConfiguredRouteResolver` unchanged). - User intent parser (`\"Minimax Free\"` not implemented). - Catalog persistence / cache. - R"
+    },
+    {
+      "path": "planning/slice-34-task.md",
+      "heading": "Finding 2: Routing Interface/Implementation Split",
+      "start_line": 103,
+      "snippet": "### Finding 2: Routing Interface/Implementation Split - **Observation:** `IRouteResolver` interface is in `Application/Chat/Routing/Resolution/`, implementation (`ConfiguredRouteRe"
+    },
+    {
+      "path": "slices/slice-12-certification.md",
+      "heading": "Modified Types",
+      "start_line": 27,
+      "snippet": "### Modified Types | Type | Changes | |------|---------| | `InMemoryRouteCapacityCoordinator` | Now implements both `IRouteCapacityCoordinator` and `IRouteCapacityStateProvider` | "
+    }
+  ],
+  "RequestedModelAlias": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Routing",
+      "start_line": 42,
+      "snippet": "### Routing - `RoutingConfiguration` (`Infrastructure/Routing/RouteConfigurationModels.cs`): static routes configured in `appsettings.json`. - `ConfiguredRouteResolver`: selects ro"
+    }
+  ],
+  "NativeModelId": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Key design decisions (derived from canonical docs)",
+      "start_line": 168,
+      "snippet": "### Key design decisions (derived from canonical docs) 1. **Native model ID is separate from canonical identity**: `NativeModelId` (provider-specific, e.g. `\"minimax/minimax-m2.5:f"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Same logical model, multiple providers",
+      "start_line": 264,
+      "snippet": "### Same logical model, multiple providers ``` LogicalModel: minimax-m2.7 → xKiro route: xkiro:minimax-m2.7 (ProviderNativeModelId = \"minimax/minimax-m2.7\" or free variant) → OpenR"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "1. Canonical model identity (REQUIRED)",
+      "start_line": 308,
+      "snippet": "### 1. Canonical model identity (REQUIRED) Does `LogicalModelId` (`\"minimax-m2.7\"`) remain the canonical identity, with `NativeModelId` (`\"minimax/minimax-m2.5:free\"`) as provider-"
+    }
+  ],
+  "CatalogEntry": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Key design decisions (derived from canonical docs)",
+      "start_line": 168,
+      "snippet": "### Key design decisions (derived from canonical docs) 1. **Native model ID is separate from canonical identity**: `NativeModelId` (provider-specific, e.g. `\"minimax/minimax-m2.5:f"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What is missing for dynamic selection",
+      "start_line": 219,
+      "snippet": "### What is missing for dynamic selection 1. `IProviderCatalog` interface (not implemented). 2. Catalog adapter for xKiro (`XKiroCatalogAdapter` or similar — uses `/v1/models` endp"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Same logical model, multiple providers",
+      "start_line": 264,
+      "snippet": "### Same logical model, multiple providers ``` LogicalModel: minimax-m2.7 → xKiro route: xkiro:minimax-m2.7 (ProviderNativeModelId = \"minimax/minimax-m2.7\" or free variant) → OpenR"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What it includes (bounded)",
+      "start_line": 349,
+      "snippet": "### What it includes (bounded) - Define `IProviderCatalog`, `CatalogEntry`, `CatalogResponse`, `CatalogPricing` interfaces/contracts. - Implement `XKiroCatalogAdapter` (uses `/v1/m"
+    }
+  ],
+  "IsFree": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Key design decisions (derived from canonical docs)",
+      "start_line": 168,
+      "snippet": "### Key design decisions (derived from canonical docs) 1. **Native model ID is separate from canonical identity**: `NativeModelId` (provider-specific, e.g. `\"minimax/minimax-m2.5:f"
+    }
+  ],
+  "IProviderCatalog": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What is missing for dynamic selection",
+      "start_line": 219,
+      "snippet": "### What is missing for dynamic selection 1. `IProviderCatalog` interface (not implemented). 2. Catalog adapter for xKiro (`XKiroCatalogAdapter` or similar — uses `/v1/models` endp"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What it includes (bounded)",
+      "start_line": 349,
+      "snippet": "### What it includes (bounded) - Define `IProviderCatalog`, `CatalogEntry`, `CatalogResponse`, `CatalogPricing` interfaces/contracts. - Implement `XKiroCatalogAdapter` (uses `/v1/m"
+    }
+  ],
+  "XKiroCatalogAdapter": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What is missing for dynamic selection",
+      "start_line": 219,
+      "snippet": "### What is missing for dynamic selection 1. `IProviderCatalog` interface (not implemented). 2. Catalog adapter for xKiro (`XKiroCatalogAdapter` or similar — uses `/v1/models` endp"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What it includes (bounded)",
+      "start_line": 349,
+      "snippet": "### What it includes (bounded) - Define `IProviderCatalog`, `CatalogEntry`, `CatalogResponse`, `CatalogPricing` interfaces/contracts. - Implement `XKiroCatalogAdapter` (uses `/v1/m"
+    }
+  ],
+  "CatalogResponse": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "Candidate set (not ranking)",
+      "start_line": 285,
+      "snippet": "### Candidate set (not ranking) The contract defines `CatalogResponse` as a list (`CatalogEntry[]`). Ranking/winner selection is a routing concern, not a catalog concern. The catal"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What it includes (bounded)",
+      "start_line": 349,
+      "snippet": "### What it includes (bounded) - Define `IProviderCatalog`, `CatalogEntry`, `CatalogResponse`, `CatalogPricing` interfaces/contracts. - Implement `XKiroCatalogAdapter` (uses `/v1/m"
+    }
+  ],
+  "CatalogPricing": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What it includes (bounded)",
+      "start_line": 349,
+      "snippet": "### What it includes (bounded) - Define `IProviderCatalog`, `CatalogEntry`, `CatalogResponse`, `CatalogPricing` interfaces/contracts. - Implement `XKiroCatalogAdapter` (uses `/v1/m"
+    }
+  ],
+  "LogicalModelAlias": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    }
+  ],
+  "CredentialRef": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "What it explicitly excludes",
+      "start_line": 356,
+      "snippet": "### What it explicitly excludes - Dynamic routing (`ConfiguredRouteResolver` unchanged). - User intent parser (`\"Minimax Free\"` not implemented). - Catalog persistence / cache. - R"
+    }
+  ],
+  "IConfiguration": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    }
+  ],
+  "OpenAIStreamingChatCompletionProvider": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "6. Streaming adapter for xKiro (NOT REQUIRED for next slice)",
+      "start_line": 336,
+      "snippet": "### 6. Streaming adapter for xKiro (NOT REQUIRED for next slice) Does xKiro streaming require a separate adapter (`XKiroStreamingChatCompletionProvider`)? - **Evidence**: `OpenAISt"
+    }
+  ],
+  "XKiroStreamingChatCompletionProvider": [
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "8. GAP Table",
+      "start_line": 288,
+      "snippet": "## 8. GAP Table | Area | Current | Target | Gap | |---|---|---|---| | Provider catalog interface | None (`IProviderCatalog` does not exist) | `IProviderCatalog.DiscoverAsync` | **I"
+    },
+    {
+      "path": "planning/dynamic-model-discovery-contract.md",
+      "heading": "6. Streaming adapter for xKiro (NOT REQUIRED for next slice)",
+      "start_line": 336,
+      "snippet": "### 6. Streaming adapter for xKiro (NOT REQUIRED for next slice) Does xKiro streaming require a separate adapter (`XKiroStreamingChatCompletionProvider`)? - **Evidence**: `OpenAISt"
+    }
+  ],
+  "IAlertFormatter": [
+    {
+      "path": "planning/slice-31-task.md",
+      "heading": "Implementation",
+      "start_line": 21,
+      "snippet": "### Implementation 1. **Alert Formatter abstraction** — Define `IAlertFormatter` interface with `Format(AgentGuardEvent)` method 2. **Default formatter** — Implement `AgentGuardAle"
+    }
+  ],
+  "AgentGuardAlertFormatter": [
+    {
+      "path": "planning/slice-31-task.md",
+      "heading": "Implementation",
+      "start_line": 21,
+      "snippet": "### Implementation 1. **Alert Formatter abstraction** — Define `IAlertFormatter` interface with `Format(AgentGuardEvent)` method 2. **Default formatter** — Implement `AgentGuardAle"
+    }
+  ],
+  "IRouteResolver": [
+    {
+      "path": "planning/slice-34-task.md",
+      "heading": "Finding 2: Routing Interface/Implementation Split",
+      "start_line": 103,
+      "snippet": "### Finding 2: Routing Interface/Implementation Split - **Observation:** `IRouteResolver` interface is in `Application/Chat/Routing/Resolution/`, implementation (`ConfiguredRouteRe"
+    }
+  ],
+  "OpenAIError": [
+    {
+      "path": "protocol/openai-compat.md",
+      "heading": "Agent Guard Policy Outcomes",
+      "start_line": 11,
+      "snippet": "### Agent Guard Policy Outcomes When Agent Guard evaluates a tool call and produces a policy decision, the HTTP response reflects the decision: | Policy Decision | HTTP Status | er"
+    }
+  ],
   "NoCapacityAvailable": [
     {
       "path": "slices/slice-12-certification-v2.md",
@@ -581,14 +2069,6 @@
       "snippet": "### Modified Types | Type | Changes | |------|---------| | `InMemoryRouteCapacityCoordinator` | Now implements both `IRouteCapacityCoordinator` and `IRouteCapacityStateProvider` | "
     }
   ],
-  "ConfiguredRouteResolver": [
-    {
-      "path": "slices/slice-12-certification.md",
-      "heading": "Modified Types",
-      "start_line": 27,
-      "snippet": "### Modified Types | Type | Changes | |------|---------| | `InMemoryRouteCapacityCoordinator` | Now implements both `IRouteCapacityCoordinator` and `IRouteCapacityStateProvider` | "
-    }
-  ],
   "AvailableSlots": [
     {
       "path": "slices/slice-12-certification.md",
@@ -611,6 +2091,208 @@
       "heading": "Breaking Changes",
       "start_line": 122,
       "snippet": "## Breaking Changes **None.** All changes are additive: - New interfaces don't break existing implementations - `InMemoryRouteCapacityCoordinator` implements additional interface ("
+    }
+  ],
+  "AgentGuardOutcomeType": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Event Model",
+      "start_line": 13,
+      "snippet": "### Event Model Use the existing `AgentGuardEvent` type with a new `AgentGuardOutcomeType` value. Do NOT create a separate `DegradedAuditEvent` type. **Rationale:** The existing ev"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Event Naming",
+      "start_line": 19,
+      "snippet": "### Event Naming Canonical event name: `DegradedSupervision` Add to `AgentGuardOutcomeType`: ```csharp DegradedSupervision ```"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "DegradedAuditEvent": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Event Model",
+      "start_line": 13,
+      "snippet": "### Event Model Use the existing `AgentGuardEvent` type with a new `AgentGuardOutcomeType` value. Do NOT create a separate `DegradedAuditEvent` type. **Rationale:** The existing ev"
+    }
+  ],
+  "OutcomeType": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Event Model",
+      "start_line": 13,
+      "snippet": "### Event Model Use the existing `AgentGuardEvent` type with a new `AgentGuardOutcomeType` value. Do NOT create a separate `DegradedAuditEvent` type. **Rationale:** The existing ev"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "DegradedSupervision": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Event Naming",
+      "start_line": 19,
+      "snippet": "### Event Naming Canonical event name: `DegradedSupervision` Add to `AgentGuardOutcomeType`: ```csharp DegradedSupervision ```"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "EventId": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "Guid": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "CreatedAt": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "DateTime": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "AgentActionObservation": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "DegradedCondition": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "SemanticPolicyUnavailable": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "MVP Scope (Slice 32)",
+      "start_line": 45,
+      "snippet": "### MVP Scope (Slice 32) Implement recording for these 3 conditions (derived from existing fail-open/fail-closed docs): 1. **`AllowedUnderFailOpen`** — Low-risk action allowed beca"
+    }
+  ],
+  "CompletionVerifierUnavailable": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "MVP Scope (Slice 32)",
+      "start_line": 45,
+      "snippet": "### MVP Scope (Slice 32) Implement recording for these 3 conditions (derived from existing fail-open/fail-closed docs): 1. **`AllowedUnderFailOpen`** — Low-risk action allowed beca"
+    }
+  ],
+  "AllowedUnderFailOpen": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "MVP Scope (Slice 32)",
+      "start_line": 45,
+      "snippet": "### MVP Scope (Slice 32) Implement recording for these 3 conditions (derived from existing fail-open/fail-closed docs): 1. **`AllowedUnderFailOpen`** — Low-risk action allowed beca"
+    }
+  ],
+  "DeniedUnderFailClosed": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "MVP Scope (Slice 32)",
+      "start_line": 45,
+      "snippet": "### MVP Scope (Slice 32) Implement recording for these 3 conditions (derived from existing fail-open/fail-closed docs): 1. **`AllowedUnderFailOpen`** — Low-risk action allowed beca"
+    }
+  ],
+  "UserEscalationRequired": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    },
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "MVP Scope (Slice 32)",
+      "start_line": 45,
+      "snippet": "### MVP Scope (Slice 32) Implement recording for these 3 conditions (derived from existing fail-open/fail-closed docs): 1. **`AllowedUnderFailOpen`** — Low-risk action allowed beca"
+    }
+  ],
+  "DegradationReason": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Schema",
+      "start_line": 28,
+      "snippet": "### Schema | Field | Type | Required | Source | |-------|------|----------|--------| | `EventId` | `Guid` | Yes | Inherited from `AgentGuardEvent` | | `CreatedAt` | `DateTime` | Ye"
+    }
+  ],
+  "FromDegradedSupervision": [
+    {
+      "path": "supervision/degraded-audit.md",
+      "heading": "Trigger Point",
+      "start_line": 57,
+      "snippet": "### Trigger Point **NOT YET IMPLEMENTED** — deferred to Slice 32 implementation. When degradation is detected in the orchestration layer, call: ```csharp _emitter.Emit(AgentGuardEv"
     }
   ]
 }

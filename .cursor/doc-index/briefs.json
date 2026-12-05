@@ -1871,6 +1871,197 @@
     "must_lines": [],
     "char_count": 485
   },
+  "decisions/correction-loop-framework.md": {
+    "path": "decisions/correction-loop-framework.md",
+    "title": "Correction Loop Framework — Owner Decision",
+    "status": "",
+    "layer": "other",
+    "source_class": "documentation",
+    "source_role": "docs_tree",
+    "package_scope": null,
+    "authored": "human",
+    "canonicality": 1.0,
+    "workspace_rel": "decisions/correction-loop-framework.md",
+    "canonical_path": "decisions/correction-loop-framework.md",
+    "first_paragraph": "**Status:** Decided for V0.1 **Date:** 2026-09-22 **Slice:** 33 **Refs:** `Docs/policy/correction-loop.md`, `Docs/decisions/agent-guard-capability-translation.md` §7, `Docs/decisions/policy-outcome-replan-boundary.md`, `Docs/supervision/deferred-triggers.md`, `Docs/decisions/backlog.md`, `Docs/decisions/layer-3-evaluation-result-boundary.md`",
+    "toc": [
+      {
+        "level": 1,
+        "title": "Correction Loop Framework — Owner Decision"
+      },
+      {
+        "level": 2,
+        "title": "Context"
+      },
+      {
+        "level": 3,
+        "title": "What this decision resolves"
+      },
+      {
+        "level": 3,
+        "title": "What this decision does NOT resolve"
+      },
+      {
+        "level": 2,
+        "title": "Status Summary"
+      },
+      {
+        "level": 3,
+        "title": "What is a correction request"
+      },
+      {
+        "level": 3,
+        "title": "Who formulates it"
+      },
+      {
+        "level": 3,
+        "title": "Data the correction loop may pass back to the model"
+      },
+      {
+        "level": 3,
+        "title": "Whether previous policy failures / findings are included"
+      },
+      {
+        "level": 3,
+        "title": "Whether the specific rejection reason is included"
+      },
+      {
+        "level": 3,
+        "title": "What the correction may change"
+      },
+      {
+        "level": 3,
+        "title": "What data is categorically prohibited from being added without a separate decision"
+      },
+      {
+        "level": 2,
+        "title": "Decision B — Retry Budget Model"
+      },
+      {
+        "level": 3,
+        "title": "Canonical \"bounded\" semantics"
+      },
+      {
+        "level": 3,
+        "title": "Unit of retry (Owner Decision)"
+      },
+      {
+        "level": 3,
+        "title": "Where the budget lives"
+      },
+      {
+        "level": 3,
+        "title": "Numeric budget model (Owner Decision)"
+      },
+      {
+        "level": 3,
+        "title": "When the budget is consumed (Owner Decision)"
+      },
+      {
+        "level": 3,
+        "title": "Whether correction after `Deny` / `RequireHumanApproval` counts as retry (Owner Decision)"
+      },
+      {
+        "level": 3,
+        "title": "What happens on exhaustion (Owner Decision)"
+      },
+      {
+        "level": 2,
+        "title": "Decision C — Eligibility Matrix"
+      },
+      {
+        "level": 2,
+        "title": "Stop / Failure Semantics"
+      },
+      {
+        "level": 3,
+        "title": "When the correction loop stops"
+      },
+      {
+        "level": 3,
+        "title": "Whether a failed correction attempt is a normal pipeline failure"
+      },
+      {
+        "level": 3,
+        "title": "Whether re-evaluation passes the full Agent Guard pipeline"
+      },
+      {
+        "level": 3,
+        "title": "Whether each corrected action must re-evaluate policy (Owner Decision)"
+      },
+      {
+        "level": 2,
+        "title": "Slice 33-B — Actionable Correction Feedback Contract"
+      },
+      {
+        "level": 3,
+        "title": "1. Canonical Evidence"
+      },
+      {
+        "level": 3,
+        "title": "2. Correction Feedback Boundary"
+      },
+      {
+        "level": 3,
+        "title": "3. Feedback Data Matrix"
+      },
+      {
+        "level": 3,
+        "title": "4. Actionable Denial Semantics"
+      },
+      {
+        "level": 3,
+        "title": "5. Allowed Correction Scope"
+      },
+      {
+        "level": 3,
+        "title": "6. Contract Shape"
+      },
+      {
+        "level": 3,
+        "title": "7. Ownership Boundary"
+      },
+      {
+        "level": 3,
+        "title": "8. Safety / Integrity Constraints"
+      },
+      {
+        "level": 3,
+        "title": "9. Unresolved Owner Decisions (Slice 33-B)"
+      },
+      {
+        "level": 3,
+        "title": "10. Slice 33-B Verdict"
+      },
+      {
+        "level": 2,
+        "title": "Implementation Boundary"
+      },
+      {
+        "level": 2,
+        "title": "Acceptance Criteria"
+      },
+      {
+        "level": 3,
+        "title": "Explicitly NOT covered by these criteria (deferred)"
+      }
+    ],
+    "must_lines": [
+      "The correction request MUST NOT contain:",
+      "A fabricated or inferred \"suggested fix\" — the model must generate the correction itself.",
+      "The correction MUST NOT change:",
+      "No canonical source states that \"bounded\" implies a hard maximum enforced by the system.** \"Bounded\" simply means the loop must terminate — it does not constrain whether the bound is:",
+      "| `configured_budget` | Actual finite budget enforced at runtime by the orchestration | Provided by caller; must be a finite positive integer |",
+      "`configured_budget` **is the runtime hard limit**. It must be finite (canonical \"bounded\" requirement).",
+      "`configured_budget = 0` semantics are **an unresolved owner decision**. Canonical docs do not define whether 0 disables correction or is an invalid value. This must be decided separately.",
+      "No canonical source establishes that `recommended_max` must be a hard limit enforced by code.** Absent such evidence, `recommended_max` is guidance-only.",
+      "### Whether each corrected action must re-evaluate policy (Owner Decision)",
+      "| Policy decision | `Decision` (`Deny`) | **CANONICAL** | Model must know the action was denied — implicit in \"policy denial → ForgeGate corrective feedback\". |",
+      "The denial reason (`PolicyEvaluationResult.Reason`) must be included in correction feedback.",
+      "The model must be able to \"incorporate\" this feedback to produce a different candidate."
+    ],
+    "char_count": 53369
+  },
   "decisions/final-report-v2.md": {
     "path": "decisions/final-report-v2.md",
     "title": "Final Report — Latest Pass",
@@ -4455,12 +4646,32 @@
       {
         "level": 1,
         "title": "Real Provider Tests"
+      },
+      {
+        "level": 2,
+        "title": "Explicit Opt-In Gate"
+      },
+      {
+        "level": 2,
+        "title": "Required Environment Variables (runtime only)"
+      },
+      {
+        "level": 2,
+        "title": "Running the Live Smoke"
+      },
+      {
+        "level": 2,
+        "title": "xKiro Live Smoke (first real provider)"
+      },
+      {
+        "level": 2,
+        "title": "Security Rules"
       }
     ],
     "must_lines": [
       "Tests calling real external providers must be: explicitly opt-in; separated from normal deterministic CI; clearly identified as integration/live tests; safe regarding credentials/rate limits. Standard test suite must not depend on free prov"
     ],
-    "char_count": 282
+    "char_count": 2041
   },
   "engineering/testing/regression.md": {
     "path": "engineering/testing/regression.md",
@@ -4786,6 +4997,103 @@
     "must_lines": [],
     "char_count": 446
   },
+  "models/catalog-contract.md": {
+    "path": "models/catalog-contract.md",
+    "title": "Model Catalog Domain Contract",
+    "status": "",
+    "layer": "other",
+    "source_class": "documentation",
+    "source_role": "docs_tree",
+    "package_scope": null,
+    "authored": "human",
+    "canonicality": 1.0,
+    "workspace_rel": "models/catalog-contract.md",
+    "canonical_path": "models/catalog-contract.md",
+    "first_paragraph": "OWNER-CONFIRMED semantics formalized. Implementation deferred. NO persistence changes.",
+    "toc": [
+      {
+        "level": 1,
+        "title": "Model Catalog Domain Contract"
+      },
+      {
+        "level": 2,
+        "title": "Status"
+      },
+      {
+        "level": 2,
+        "title": "Purpose"
+      },
+      {
+        "level": 2,
+        "title": "1. Concepts"
+      },
+      {
+        "level": 3,
+        "title": "Provider"
+      },
+      {
+        "level": 3,
+        "title": "LogicalModel"
+      },
+      {
+        "level": 3,
+        "title": "ProviderModel"
+      },
+      {
+        "level": 3,
+        "title": "ModelRoute"
+      },
+      {
+        "level": 2,
+        "title": "2. Matching / Mapping"
+      },
+      {
+        "level": 3,
+        "title": "Exact match"
+      },
+      {
+        "level": 3,
+        "title": "Candidate mapping"
+      },
+      {
+        "level": 3,
+        "title": "Metadata mismatch"
+      },
+      {
+        "level": 2,
+        "title": "3. Catalog lifecycle"
+      },
+      {
+        "level": 2,
+        "title": "4. Free / Pricing"
+      },
+      {
+        "level": 2,
+        "title": "5. Identity Model"
+      },
+      {
+        "level": 2,
+        "title": "6. Deferred"
+      },
+      {
+        "level": 2,
+        "title": "7. References"
+      },
+      {
+        "level": 2,
+        "title": "8. Change Log"
+      }
+    ],
+    "must_lines": [
+      "Same canonical model identity must not result in duplicate LogicalModels.",
+      "Must not assign a LogicalModel ID autonomously.",
+      "Repeated discovery must update existing ProviderModel rather than create duplicates.",
+      "Must survive provider disappearance.",
+      "If Free request has no eligible Free ProviderModel, routing must return explicit error.",
+      "Must NOT silently fall back to paid ProviderModel."
+    ],
+    "char_count": 5298
+  },
   "models/route-responsibilities.md": {
     "path": "models/route-responsibilities.md",
     "title": "Model Route Responsibilities",
@@ -5022,6 +5330,189 @@
     "must_lines": [],
     "char_count": 523
   },
+  "planning/dynamic-model-discovery-contract.md": {
+    "path": "planning/dynamic-model-discovery-contract.md",
+    "title": "Dynamic Model Discovery — Catalog Contract (Discovery Only)",
+    "status": "",
+    "layer": "other",
+    "source_class": "documentation",
+    "source_role": "docs_tree",
+    "package_scope": null,
+    "authored": "human",
+    "canonicality": 1.0,
+    "workspace_rel": "planning/dynamic-model-discovery-contract.md",
+    "canonical_path": "planning/dynamic-model-discovery-contract.md",
+    "first_paragraph": "Status: DISCOVERY COMPLETE. Implementation deferred to next bounded slice.",
+    "toc": [
+      {
+        "level": 1,
+        "title": "Dynamic Model Discovery — Catalog Contract (Discovery Only)"
+      },
+      {
+        "level": 2,
+        "title": "1. Canonical Evidence"
+      },
+      {
+        "level": 3,
+        "title": "Provider architecture (canonical docs)"
+      },
+      {
+        "level": 3,
+        "title": "NVIDIA/NIM"
+      },
+      {
+        "level": 3,
+        "title": "Existing adapter"
+      },
+      {
+        "level": 2,
+        "title": "2. Existing Code Contract"
+      },
+      {
+        "level": 3,
+        "title": "Provider identity"
+      },
+      {
+        "level": 3,
+        "title": "Model identity"
+      },
+      {
+        "level": 3,
+        "title": "Provider adapter contract"
+      },
+      {
+        "level": 3,
+        "title": "Routing"
+      },
+      {
+        "level": 3,
+        "title": "Capabilities"
+      },
+      {
+        "level": 2,
+        "title": "3. Real xKiro Catalog Facts (Live Discovery — Executed)"
+      },
+      {
+        "level": 3,
+        "title": "Response structure (verified from real HTTP response)"
+      },
+      {
+        "level": 3,
+        "title": "Verified statistics"
+      },
+      {
+        "level": 3,
+        "title": "Free model examples (verified)"
+      },
+      {
+        "level": 3,
+        "title": "Free classification (verified from real data)"
+      },
+      {
+        "level": 2,
+        "title": "4. Canonical Catalog Contract (Proposed — Discovery Only)"
+      },
+      {
+        "level": 3,
+        "title": "Provider identity (existing — no change needed)"
+      },
+      {
+        "level": 3,
+        "title": "Catalog entry (new contract — minimal)"
+      },
+      {
+        "level": 3,
+        "title": "Catalog pricing (optional — for free classification)"
+      },
+      {
+        "level": 3,
+        "title": "Catalog discovery interface (proposed — NOT implemented)"
+      },
+      {
+        "level": 3,
+        "title": "Catalog response (proposed)"
+      },
+      {
+        "level": 3,
+        "title": "Key design decisions (derived from canonical docs)"
+      },
+      {
+        "level": 2,
+        "title": "5. Catalog → ModelRoute Relationship"
+      },
+      {
+        "level": 3,
+        "title": "Current (static)"
+      },
+      {
+        "level": 3,
+        "title": "Target (with catalog — NOT implemented)"
+      },
+      {
+        "level": 3,
+        "title": "Critical boundary preservation"
+      },
+      {
+        "level": 3,
+        "title": "What is missing for dynamic selection"
+      },
+      {
+        "level": 2,
+        "title": "6. `\"Minimax Free\"` Data Flow (Conceptual — NOT Implemented)"
+      },
+      {
+        "level": 3,
+        "title": "What the adapter needs to handle"
+      },
+      {
+        "level": 2,
+        "title": "7. Multi-Provider Behavior (Conceptual — NOT Implemented)"
+      },
+      {
+        "level": 3,
+        "title": "Same logical model, multiple providers"
+      },
+      {
+        "level": 3,
+        "title": "Same provider, many models"
+      },
+      {
+        "level": 3,
+        "title": "Candidate set (not ranking)"
+      },
+      {
+        "level": 2,
+        "title": "8. GAP Table"
+      },
+      {
+        "level": 2,
+        "title": "9. Owner Decisions (Unresolved — Require Explicit Decision)"
+      },
+      {
+        "level": 3,
+        "title": "1. Canonical model identity (REQUIRED)"
+      },
+      {
+        "level": 3,
+        "title": "2. Free semantics (REQUIRED)"
+      },
+      {
+        "level": 3,
+        "title": "3. Catalog authoritative vs advisory (REQUIRED)"
+      },
+      {
+        "level": 3,
+        "title": "4. Provider-native model ID in route (REQUIRED)"
+      }
+    ],
+    "must_lines": [
+      "Implication**: If `LogicalModelId` stays canonical, the mapping `minimax/minimax-m2.5:free` → `minimax-m2.7` must be defined (either static config or derived from `display_name`/`owned_by`).",
+      "Implication**: The adapter/catalog must agree on this definition. If the owner wants `free` to mean zero pricing, the contract must specify both conditions.",
+      "Implication**: If advisory, routing uses static config + catalog enrichment. If authoritative, routing must be rebuilt to consume catalog.",
+      "Implication**: Dynamic route creation must populate this field from `CatalogEntry.NativeModelId`."
+    ],
+    "char_count": 20201
+  },
   "planning/milestone-gateway-agent-guard.md": {
     "path": "planning/milestone-gateway-agent-guard.md",
     "title": "Milestone: MVP Gateway + Agent Guard Foundation",
@@ -5050,26 +5541,25 @@
       },
       {
         "level": 2,
-        "title": "Next Bounded Work Unit"
+        "title": "Forward Implementation Roadmap (Slices 30–39)"
       },
       {
-        "level": 2,
-        "title": "Dependencies"
+        "level": 3,
+        "title": "Dependency Chain"
       },
       {
-        "level": 2,
-        "title": "Key Architectural Constraints"
+        "level": 3,
+        "title": "Critical Path Analysis"
       },
       {
-        "level": 2,
-        "title": "Deferred Work"
+        "level": 3,
+        "title": "Key Owner Decisions Required"
       }
     ],
     "must_lines": [
-      "1. **Tool calls must not bypass Agent Guard policy evaluation**",
-      "3. Gateway must NOT depend on Agent Guard (conceptual split preserved)"
+      "Roadmap Principle:** This forward roadmap is the current implementation order, not an immutable commitment. Completed slices remain historical; future slices may be reordered, split, merged, or replaced when new evidence or owner decisions "
     ],
-    "char_count": 1797
+    "char_count": 5978
   },
   "planning/slice-28-task.md": {
     "path": "planning/slice-28-task.md",
@@ -5197,7 +5687,7 @@
       },
       {
         "level": 3,
-        "title": "Representation Choice"
+        "title": "Semantic Distinction"
       },
       {
         "level": 3,
@@ -5223,9 +5713,287 @@
     "must_lines": [
       "Must comply with existing canonical decisions:",
       "| Layer 3 finding MUST distinguish present/absent | `layer-3-evaluation-result-boundary.md` | DECIDED |",
-      "MUST NOT be presented as canonical long-term semantic contract"
+      "Representation is OPEN.** The implementation must realize this semantic distinction, but the concrete mechanism (boolean, enum, DTO, etc.) is not prescribed by the architectural decisions. The implementation agent should choose the smallest"
     ],
-    "char_count": 7333
+    "char_count": 8021
+  },
+  "planning/slice-30-task.md": {
+    "path": "planning/slice-30-task.md",
+    "title": "Slice 30: Structured Event Emission",
+    "status": "",
+    "layer": "other",
+    "source_class": "documentation",
+    "source_role": "docs_tree",
+    "package_scope": null,
+    "authored": "human",
+    "canonicality": 1.0,
+    "workspace_rel": "planning/slice-30-task.md",
+    "canonical_path": "planning/slice-30-task.md",
+    "first_paragraph": "**Status:** PROPOSED **Parent Milestone:** milestone-gateway-agent-guard **Priority:** HIGH **Created:** 2026-09-21 **Slice:** 30 (following Slice 29 completion)",
+    "toc": [
+      {
+        "level": 1,
+        "title": "Slice 30: Structured Event Emission"
+      },
+      {
+        "level": 2,
+        "title": "Goal"
+      },
+      {
+        "level": 2,
+        "title": "Context"
+      },
+      {
+        "level": 2,
+        "title": "Scope (In Scope)"
+      },
+      {
+        "level": 3,
+        "title": "Implementation"
+      },
+      {
+        "level": 2,
+        "title": "Non-Goals (Explicitly Deferred)"
+      },
+      {
+        "level": 2,
+        "title": "Architectural Constraints"
+      },
+      {
+        "level": 2,
+        "title": "Closed Decisions Referenced"
+      },
+      {
+        "level": 2,
+        "title": "Deferred Items (Preserved)"
+      },
+      {
+        "level": 2,
+        "title": "Acceptance Criteria"
+      },
+      {
+        "level": 2,
+        "title": "Evidence Sources"
+      },
+      {
+        "level": 2,
+        "title": "Implementation Notes"
+      },
+      {
+        "level": 3,
+        "title": "Event Structure Options"
+      },
+      {
+        "level": 3,
+        "title": "Emission Integration"
+      },
+      {
+        "level": 3,
+        "title": "Test Strategy"
+      },
+      {
+        "level": 2,
+        "title": "Certification Plan"
+      },
+      {
+        "level": 1,
+        "title": "Focused tests"
+      },
+      {
+        "level": 1,
+        "title": "Full suite"
+      },
+      {
+        "level": 1,
+        "title": "Expected: All existing tests pass + new event emission tests"
+      },
+      {
+        "level": 2,
+        "title": "Dependencies / Blockers"
+      }
+    ],
+    "must_lines": [
+      "Must comply with existing canonical decisions:",
+      "2. **Layer 3 result must be included** (Slice 29 contract)",
+      "PolicyEvaluated event must carry Layer3EvaluationResult",
+      "NormalizationFailed event must carry RawAction and FailureReason",
+      "TranslationFailed event must carry Capability and FailureReason",
+      "PolicyEvaluationFailed event must carry Capability and FailureReason",
+      "AgentGuardService constructor must remain backward compatible (emitter is optional)",
+      "Existing tests must continue to pass"
+    ],
+    "char_count": 8906
+  },
+  "planning/slice-31-task.md": {
+    "path": "planning/slice-31-task.md",
+    "title": "Slice 31: Alert Formatter",
+    "status": "",
+    "layer": "other",
+    "source_class": "documentation",
+    "source_role": "docs_tree",
+    "package_scope": null,
+    "authored": "human",
+    "canonicality": 1.0,
+    "workspace_rel": "planning/slice-31-task.md",
+    "canonical_path": "planning/slice-31-task.md",
+    "first_paragraph": "**Status:** PROPOSED **Parent Milestone:** milestone-gateway-agent-guard **Priority:** HIGH **Created:** 2026-09-22 **Slice:** 31 (following Slice 30 completion)",
+    "toc": [
+      {
+        "level": 1,
+        "title": "Slice 31: Alert Formatter"
+      },
+      {
+        "level": 2,
+        "title": "Goal"
+      },
+      {
+        "level": 2,
+        "title": "Scope (In Scope)"
+      },
+      {
+        "level": 3,
+        "title": "Implementation"
+      },
+      {
+        "level": 2,
+        "title": "Non-Goals (Explicitly Deferred)"
+      },
+      {
+        "level": 2,
+        "title": "Architectural Constraints"
+      },
+      {
+        "level": 2,
+        "title": "Closed Decisions Referenced"
+      },
+      {
+        "level": 2,
+        "title": "Acceptance Criteria"
+      },
+      {
+        "level": 2,
+        "title": "Evidence Sources"
+      },
+      {
+        "level": 2,
+        "title": "Implementation Notes"
+      },
+      {
+        "level": 3,
+        "title": "Output Format"
+      },
+      {
+        "level": 3,
+        "title": "No State in Formatter"
+      },
+      {
+        "level": 2,
+        "title": "Certification Plan"
+      },
+      {
+        "level": 1,
+        "title": "Focused tests"
+      },
+      {
+        "level": 1,
+        "title": "Full suite"
+      },
+      {
+        "level": 1,
+        "title": "Expected: All existing tests pass + new formatter tests"
+      },
+      {
+        "level": 2,
+        "title": "Dependencies / Blockers"
+      }
+    ],
+    "must_lines": [
+      "Must comply with existing canonical decisions:",
+      "Success events with Layer3Result must include risk finding in alert"
+    ],
+    "char_count": 4382
+  },
+  "planning/slice-34-task.md": {
+    "path": "planning/slice-34-task.md",
+    "title": "Slice 34 — Structural Refactoring Audit",
+    "status": "",
+    "layer": "other",
+    "source_class": "documentation",
+    "source_role": "docs_tree",
+    "package_scope": null,
+    "authored": "human",
+    "canonicality": 1.0,
+    "workspace_rel": "planning/slice-34-task.md",
+    "canonical_path": "planning/slice-34-task.md",
+    "first_paragraph": "**Status:** Audit Complete — No Implementation Refactoring Required **Date:** 2026-09-22 **Type:** Audit-only (no code changes)",
+    "toc": [
+      {
+        "level": 1,
+        "title": "Slice 34 — Structural Refactoring Audit"
+      },
+      {
+        "level": 2,
+        "title": "1. Scope"
+      },
+      {
+        "level": 2,
+        "title": "2. Repository Structural Snapshot"
+      },
+      {
+        "level": 2,
+        "title": "3. File-Size Findings"
+      },
+      {
+        "level": 2,
+        "title": "4. Directory-Size Findings"
+      },
+      {
+        "level": 2,
+        "title": "5. Boundary/Coupling Findings"
+      },
+      {
+        "level": 3,
+        "title": "Finding 1: Layer Boundaries"
+      },
+      {
+        "level": 3,
+        "title": "Finding 2: Routing Interface/Implementation Split"
+      },
+      {
+        "level": 3,
+        "title": "Finding 3: AgentGuard Separation"
+      },
+      {
+        "level": 3,
+        "title": "Finding 4: Provider Implementation Grouping"
+      },
+      {
+        "level": 2,
+        "title": "6. Refactoring Assessment"
+      },
+      {
+        "level": 2,
+        "title": "7. Explicit Non-Candidates"
+      },
+      {
+        "level": 2,
+        "title": "8. Follow-Up"
+      },
+      {
+        "level": 2,
+        "title": "Validation"
+      },
+      {
+        "level": 1,
+        "title": "(clean — no issues)"
+      },
+      {
+        "level": 1,
+        "title": "(shows only the new documentation artifact)"
+      }
+    ],
+    "must_lines": [],
+    "char_count": 7827
   },
   "policy/correction-loop.md": {
     "path": "policy/correction-loop.md",
@@ -5468,12 +6236,20 @@
       {
         "level": 1,
         "title": "OpenAI API Compatibility Strategy"
+      },
+      {
+        "level": 2,
+        "title": "Error Contract"
+      },
+      {
+        "level": 3,
+        "title": "Agent Guard Policy Outcomes"
       }
     ],
     "must_lines": [
       "Internal architecture: OpenAI DTOs must NOT become core/domain contract. Protocol Adapter → canonical request → routing/policy/supervision → provider adapter. Later Responses API uses another adapter to same canonical model."
     ],
-    "char_count": 637
+    "char_count": 1585
   },
   "providers/capability-based.md": {
     "path": "providers/capability-based.md",
@@ -6817,17 +7593,59 @@
     "canonicality": 1.0,
     "workspace_rel": "supervision/degraded-audit.md",
     "canonical_path": "supervision/degraded-audit.md",
-    "first_paragraph": "Whenever ForgeGate allows/rejects action because supervision subsystem degraded/unavailable, record as explicit structured fact. Conceptual examples: SemanticPolicyUnavailable; CompletionVerifierUnavailable; AllowedUnderFailOpen; DeniedUnderFailClosed; UserEscalationRequired. Event names/schema NOT finalized. Admin/audit must make degraded-supervision decisions visible.",
+    "first_paragraph": "**Status:** DECIDED (Slice 32 owner decision) **Date:** 2026-09-22 **Refs:** `Docs/decisions/agent-guard-capability-translation.md` §8, `Docs/planning/milestone-gateway-agent-guard.md` (Slice 32)",
     "toc": [
       {
         "level": 1,
         "title": "Auditability of Degraded Supervision"
+      },
+      {
+        "level": 2,
+        "title": "Decision"
+      },
+      {
+        "level": 3,
+        "title": "Event Model"
+      },
+      {
+        "level": 3,
+        "title": "Event Naming"
+      },
+      {
+        "level": 3,
+        "title": "Schema"
+      },
+      {
+        "level": 3,
+        "title": "MVP Scope (Slice 32)"
+      },
+      {
+        "level": 3,
+        "title": "Trigger Point"
+      },
+      {
+        "level": 3,
+        "title": "Boundaries"
+      },
+      {
+        "level": 3,
+        "title": "Out of Scope for Slice 32"
+      },
+      {
+        "level": 2,
+        "title": "Examples"
+      },
+      {
+        "level": 3,
+        "title": "AllowedUnderFailOpen"
+      },
+      {
+        "level": 3,
+        "title": "DeniedUnderFailClosed"
       }
     ],
-    "must_lines": [
-      "Whenever ForgeGate allows/rejects action because supervision subsystem degraded/unavailable, record as explicit structured fact. Conceptual examples: SemanticPolicyUnavailable; CompletionVerifierUnavailable; AllowedUnderFailOpen; DeniedUnde"
-    ],
-    "char_count": 413
+    "must_lines": [],
+    "char_count": 4891
   },
   "supervision/fail-closed.md": {
     "path": "supervision/fail-closed.md",
